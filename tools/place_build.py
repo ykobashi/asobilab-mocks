@@ -24,7 +24,8 @@ BACK = ('<a href="../index.html" style="position:fixed;left:50%;top:6px;transfor
 FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;background:#231f20}'
         '#unity-container{position:fixed!important;left:0!important;top:0!important;'
         'width:100%!important;height:100%!important;transform:none!important}'
-        '#unity-canvas{width:100%!important;height:100%!important}'
+        '#unity-canvas{width:100%!important;height:100%!important;touch-action:none;outline:none;'
+        '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}'
         '#unity-footer,#unity-logo{display:none!important}'
         '#unity-loading-bar{width:240px;text-align:center}'
         '#unity-loading-bar::before{content:"読み込み中…";color:#f5e9d8;font:700 16px sans-serif;letter-spacing:.1em}'
@@ -66,6 +67,8 @@ def main():
     if 'mocks-fill' not in html:
         html = html.replace('</head>', '    ' + FILL + '\n  </head>', 1)
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
+    # Phones have three pixels to a point; two are sharp enough and draw twice as fast.
+    html = html.replace('// config.devicePixelRatio = 1;', 'config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);', 1)
     if '../index.html' not in html:
         back = LIST if has_own_button(target / 'Build') else BACK
         html = re.sub(r'<body([^>]*)>', lambda m: m.group(0) + '\n    ' + back, html, count=1)
