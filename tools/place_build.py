@@ -1,0 +1,80 @@
+"""Copy a Unity Web build into <slug>/ and prepare its page for this site.
+
+    python tools/place_build.py <unity-build-dir> <slug> "<page title>"
+
+The folder is replaced as a whole, so stale Build/ files never linger. The page
+gets the same noindex tag as the top page, its title, a way back to the list,
+and a style that makes the game fill the window on every screen and leaves the
+Unity logo out of the loading screen.
+
+The way back is a link on top of the game, unless the game has its own button for
+it: such a game reads window.mocksList (see ParcelRoom.jslib in MokumokuMocks).
+"""
+import gzip
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BACK = ('<a href="../index.html" style="position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:10;'
+        'padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.85);'
+        'color:#2c211d;font:12px sans-serif;text-decoration:none">← 一覧へ</a>')
+# Unity's default page keeps a fixed 960x600 canvas on desktop; fill the window everywhere.
+FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;background:#231f20}'
+        '#unity-container{position:fixed!important;left:0!important;top:0!important;'
+        'width:100%!important;height:100%!important;transform:none!important}'
+        '#unity-canvas{width:100%!important;height:100%!important}'
+        '#unity-footer,#unity-logo{display:none!important}'
+        '#unity-loading-bar{width:240px;text-align:center}'
+        '#unity-loading-bar::before{content:"読み込み中…";color:#f5e9d8;font:700 16px sans-serif;letter-spacing:.1em}'
+        '#unity-progress-bar-empty{box-sizing:border-box;width:100%!important;height:12px!important;margin:12px 0 0!important;'
+        'padding:2px;border-radius:9px;border:2px solid #f5e9d8;background:none!important}'
+        '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
+LIST = "<script>window.mocksList = '../index.html';</script>"
+ICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
+        '%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23e08a5f%27/%3E'
+        '%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff5e6%27/%3E%3C/svg%3E">')
+
+
+def has_own_button(build):
+    """Does the game itself offer the way back to the list?"""
+    for f in build.glob('*.framework.js*'):
+        data = f.read_bytes()
+        if b'mocksList' in (gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data):
+            return True
+    return False
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    source, slug, title = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+    page = source / 'index.html'
+    if not page.is_file() or not (source / 'Build').is_dir():
+        sys.exit(f'Not a Unity Web build: {source}')
+    target = ROOT / slug
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target)
+
+    with open(target / 'index.html', encoding='utf-8', newline='') as f:
+        html = f.read().replace('\r\n', '\n')
+    html = re.sub(r'<title>.*?</title>', f'<title>{title} | AsobiLab Mocks</title>', html, count=1, flags=re.S)
+    if 'name="robots"' not in html:
+        html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow">', 1)
+    if 'mocks-fill' not in html:
+        html = html.replace('</head>', '    ' + FILL + '\n  </head>', 1)
+    html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
+    if '../index.html' not in html:
+        back = LIST if has_own_button(target / 'Build') else BACK
+        html = re.sub(r'<body([^>]*)>', lambda m: m.group(0) + '\n    ' + back, html, count=1)
+    with open(target / 'index.html', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(html)
+
+    size = sum(f.stat().st_size for f in target.rglob('*') if f.is_file())
+    print(f'Placed {source} -> {target} ({size / 1e6:.1f} MB)')
+
+
+if __name__ == '__main__':
+    main()
