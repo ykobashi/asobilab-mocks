@@ -1,9 +1,9 @@
 # asobilab-mocks
 
-「AsobiLab Mocks」。Unity で作った試作ミニゲーム(モック)を遊んでもらうための静的サイト。ゲームは2種類ある: ブラウザ(スマホ含む)でそのまま動く **Web ビルド** と、紹介ページから zip を落としてもらう **Windows PC 専用** のもの。GitHub Pages でホストする(ビルド工程なし、フレームワーク不使用)。
+「AsobiLab Mocks」。Unity で作った試作ミニゲーム(モック)の **Web ビルドだけ** を置いて、ブラウザ(スマホ含む)で遊んでもらうための静的サイト。GitHub Pages でホストする(ビルド工程なし、フレームワーク不使用)。
 
 - 公開 URL: `https://ykobashi.github.io/asobilab-mocks/`(リポジトリは Public。無料プランの GitHub Pages は Public リポジトリでしか使えないため)
-- ゲームのソースはここに置かない。ソースは Unity プロジェクト側(`Documents/Unity/MokumokuMocks`、Private)にあり、ここにはビルド結果だけを置く。PC 専用のものは `Documents/Unity/MokumokuMocksHDRP` にあり、zip は GitHub Releases に置く
+- ゲームのソースはここに置かない。ソースは Unity プロジェクト側(`Documents/Unity/MokumokuMocks`、Private)にあり、ここにはビルド結果だけを置く
 - トップページ [index.html](index.html) がゲーム一覧(カード)。各ゲームは `<slug>/` に置き、`https://ykobashi.github.io/asobilab-mocks/<slug>/` で遊べる
 - 運用ルールは AsobiLabo(`ykobashi.github.io`)に合わせている
 
@@ -51,16 +51,13 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 3. 新しいゲームなら [index.html](index.html) にカードを足し、サムネイル(640×360 の jpg)を `thumbs/<slug>.jpg` に置く
 4. ローカル確認 → ユーザーに見てもらう → 指示があれば本番反映
 
-### PC 専用ゲーム(Windows、ダウンロード)
+### PC 専用ゲーム
 
-HDRP のゲームは Unity の Web ビルドに対応していないため、Windows 版の zip を配る(2026-12-25)。
+マウスとキーボードが要るゲームも、ダウンロードではなくブラウザで遊べる形で置く(2026-12-25、ユーザー指示)。
 
-1. ビルドと zip は Unity 側の `MokumokuMocksHDRP/Docs/Release.md` の手順で作る
-2. zip は GitHub Releases に置く(1ファイル100MBを超えるので、リポジトリには入れない)。リンクは各ページの `.download`。差し替えるときは新しいタグ(`pc-v2` …)で出し、ページのリンクも直す
-3. 紹介ページは `<slug>/index.html`(1280×720 の画像 `shot1.jpg`〜`shot4.jpg` と一緒に置く)。見た目は [pc-game.css](pc-game.css) を共有する
-4. [pc-only.js](pc-only.js) が、Windows の PC 以外ではダウンロードのボタンを隠し、「PC で開いてください」に替える
-5. CC BY の素材を使うゲームは、ページの「使った素材」にも表記を入れる
-6. リリースの公開は、push と同じくユーザーに見てもらってから行う
+- [tools/place_build.py](tools/place_build.py) の `PC_ONLY` に `<slug>` を足す。スマホ・タブレットで開いた人は、ゲームを読み込む前に [pc-only.html](pc-only.html) へ移る
+- 一覧のカードの `play-note` に「💻 PC 専用 / マウスとキーボード」と書く
+- HDRP のゲーム(`MokumokuMocksHDRP`)は Web ビルドに対応していないため、`MokumokuMocks`(URP)へ移してからビルドする
 
 ### Unity の Web ビルドの設定
 
@@ -83,7 +80,4 @@ HDRP のゲームは Unity の Web ビルドに対応していないため、Win
 | ディレクトリ | 名前 | Unity 側 |
 |---|---|---|
 | `tuck-away/` | Tuck Away | `MokumokuMocks/Assets/Games/ParcelRoom` |
-| `puddle-cat/`(PC) | Puddle Cat | `MokumokuMocksHDRP/Assets/Games/LiquidCat` |
-| `hand-signs/`(PC) | 印 -IN- | `MokumokuMocksHDRP/Assets/Games/Ninjutsu` |
-| `bathtub-war/`(PC) | 湯船大戦 | `MokumokuMocksHDRP/Assets/Games/YubuneTaisen` |
-| `way-home/`(PC) | 帰り道 | `MokumokuMocksHDRP/Assets/Games/KaeriMichi` |
+| `hand-signs/`(PC 専用) | 印 -IN- | `MokumokuMocks/Assets/Games/Ninjutsu` |

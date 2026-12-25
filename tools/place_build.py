@@ -33,6 +33,9 @@ FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;b
         'padding:2px;border-radius:9px;border:2px solid #f5e9d8;background:none!important}'
         '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
 LIST = "<script>window.mocksList = '../index.html';</script>"
+# Games that need a mouse and a keyboard. A phone is sent away before it loads the game.
+PC_ONLY = {'hand-signs'}
+AWAY = ("<script>if (matchMedia('(hover: none) and (pointer: coarse)').matches) location.replace('../pc-only.html');</script>")
 ICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
         '%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23e08a5f%27/%3E'
         '%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff5e6%27/%3E%3C/svg%3E">')
@@ -66,6 +69,8 @@ def main():
         html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow">', 1)
     if 'mocks-fill' not in html:
         html = html.replace('</head>', '    ' + FILL + '\n  </head>', 1)
+    if slug in PC_ONLY and 'pc-only.html' not in html:
+        html = html.replace('<head>', '<head>\n    ' + AWAY, 1)
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
     # Phones have three pixels to a point; two are sharp enough and draw twice as fast.
     html = html.replace('// config.devicePixelRatio = 1;', 'config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);', 1)
