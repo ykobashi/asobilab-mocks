@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Build one MokumokuMocks game for the Web from the committed `develop`, then place it here.
 #
-#   bash tools/build_unity_web.sh <GameFolder> <slug> "<page title>"
+#   bash tools/build_unity_web.sh <GameFolder> <slug> "<page title>" ["<steps>"]
 #   e.g. bash tools/build_unity_web.sh ParcelRoom tuck-away "Tuck Away"
+# The steps play a little of the game to find out which shaders it needs, see capture_shaders.mjs.
 #
 # The build runs in a separate checkout (a detached git worktree of MokumokuMocks under
 # Documents/Unity/Builds/AsobiLabMocks/<GameFolder>), never in the Unity project itself:
@@ -39,3 +40,4 @@ log="$work/Logs/web-build.log"
   -executeMethod "$game.Export.BuildWeb" -logFile "$log" || { echo "Unity failed, see $log"; exit 1; }
 
 python "$site/tools/place_build.py" "$work/Builds/$game/Web" "$slug" "$title"
+node "$site/tools/capture_shaders.mjs" "$slug" "${4:-wait 5}" || echo "No shaders captured: the game works, but its first start is slower"

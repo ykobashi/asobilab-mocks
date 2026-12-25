@@ -11,6 +11,7 @@ The way back is a link on top of the game, unless the game has its own button fo
 it: such a game reads window.mocksList (see ParcelRoom.jslib in MokumokuMocks).
 """
 import gzip
+import json
 import re
 import shutil
 import sys
@@ -39,6 +40,57 @@ AWAY = ("<script>if (matchMedia('(hover: none) and (pointer: coarse)').matches) 
 ICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
         '%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23e08a5f%27/%3E'
         '%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff5e6%27/%3E%3C/svg%3E">')
+
+
+# Unity's loader unpacks its files with a script, after all of a file has arrived. The browser's own gunzip is many times
+# faster and works while the file is still coming in, so hand the loader files that are already unpacked. The sizes are for the progress bar.
+UNPACK = """<script>
+      if (window.DecompressionStream) (function () {
+        var sizes = SIZES, get = window.fetch;
+        window.fetch = function (url, options) {
+          var size = sizes[String(url.url || url).split('?')[0].split('/').pop()];
+          return get.apply(this, arguments).then(function (r) {
+            if (!size || r.status !== 200 || !r.body) return r;
+            var headers = new Headers(r.headers);
+            headers.set('Content-Length', size);
+            return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: headers });
+          });
+        };
+      })();
+      // Prepare the shaders meanwhile, all at once (see tools/capture_shaders.mjs). The game then finds them in the browser's cache.
+      if (window.DecompressionStream) fetch('Build/shaders.json.gz').then(function (r) {
+        return r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() : [];
+      }).then(function (programs) {
+        var gl = programs.length && document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' });
+        if (!gl) return;
+        gl.getSupportedExtensions().forEach(function (e) { gl.getExtension(e); });
+        var parallel = gl.getExtension('KHR_parallel_shader_compile');
+        if (!parallel) return;
+        var made = programs.map(function (p) {
+          var program = gl.createProgram();
+          [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach(function (type, i) {
+            var shader = gl.createShader(type);
+            gl.shaderSource(shader, p[i]); gl.compileShader(shader); gl.attachShader(program, shader);
+          });
+          p[2].forEach(function (a) { gl.bindAttribLocation(program, a[0], a[1]); });
+          gl.linkProgram(program);
+          return program;
+        });
+        var wait = setInterval(function () {
+          if (!made.every(function (p) { return gl.isContextLost() || gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR); })) return;
+          clearInterval(wait);
+          made.forEach(function (p) { gl.deleteProgram(p); });
+          var lose = gl.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        }, 100);
+      }).catch(function () {});
+    </script>"""
+
+
+def unpack_script(build):
+    """The size each gzip file has when unpacked is in its last four bytes."""
+    sizes = {f.name: int.from_bytes(f.read_bytes()[-4:], 'little') for f in sorted(build.glob('*.unityweb'))}
+    return UNPACK.replace('SIZES', json.dumps(sizes), 1)
 
 
 def has_own_button(build):
@@ -74,7 +126,10 @@ def main():
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
     # Phones have three pixels to a point; two are sharp enough and draw twice as fast.
     html = html.replace('// config.devicePixelRatio = 1;', 'config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);', 1)
-    if '../index.html' not in html:
+    # The browser keeps the packed files by itself; Unity's own cache would write the unpacked ones to disk while the player waits.
+    html = html.replace('        showBanner: unityShowBanner,', "        showBanner: unityShowBanner,\n        cacheControl: function () { return window.DecompressionStream ? 'no-store' : 'must-revalidate'; },", 1)
+    html = re.sub(r'<body([^>]*)>', lambda m: m.group(0) + '\n    ' + unpack_script(target / 'Build'), html, count=1)
+    if "= '../index.html'" not in html and 'href="../index.html"' not in html:
         back = LIST if has_own_button(target / 'Build') else BACK
         html = re.sub(r'<body([^>]*)>', lambda m: m.group(0) + '\n    ' + back, html, count=1)
     with open(target / 'index.html', 'w', encoding='utf-8', newline='\n') as f:
