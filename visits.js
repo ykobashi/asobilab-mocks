@@ -2,7 +2,7 @@
 // Nothing here may get in the way: the pages work the same when this file or Google's script is blocked (they call window.visit?.()).
 // To see what is counted, on any host: open the list with ?visits=log and look at the console. It stays on until the tab is closed.
 (() => {
-  const ID = '';   // the measurement ID, G-XXXXXXXXXX. Nothing is sent while it is empty.
+  const ID = 'G-718BS9G2HR';   // the measurement ID. Nothing is sent while it is empty.
   const HOST = 'ykobashi.github.io';   // nor from anywhere else
 
   const game = document.currentScript.dataset.game, address = new URL(location.href);
@@ -17,16 +17,17 @@
   function gtag() { dataLayer.push(arguments); }
   window.visit = (name, about) => { note(name, about); if (on) gtag('event', name, about); };
 
-  // The page itself. Our own words in the address are not part of it. With game set here, the time spent on the page belongs to the game too.
+  // The page itself. Our own words in the address are not part of it.
   ['ask', 'play', 'visits'].forEach(word => address.searchParams.delete(word));
   address.pathname = address.pathname.replace(/index\.html$/, '');   // the list has two addresses
-  const page = { page_location: address.href, ...(game && { game }) };
+  const page = { page_location: address.href };
   note('page_view', page);
   if (on) {
     gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
-    gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
+    // All settings go here: Google's script starts, and sends page_view, before it reads what config says.
+    gtag('set', { ...page, allow_google_signals: false, allow_ad_personalization_signals: false, ...(log && { debug_mode: true }) });
     gtag('js', new Date());
-    gtag('config', ID, { ...page, allow_google_signals: false, allow_ad_personalization_signals: false, ...(log && { debug_mode: true }) });
+    gtag('config', ID);
     // After the page has tidied its address, which Google's script would take for another page.
     addEventListener('DOMContentLoaded', () => {
       const script = document.createElement('script');

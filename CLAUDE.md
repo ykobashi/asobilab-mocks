@@ -80,7 +80,7 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 
 Google アナリティクス 4 で、一覧とゲームのアクセス数を数える(2026-12-27、ユーザー指示)。プロパティは AsobiLabo と分けた、このサイト専用のもの。
 
-- 計測に関わるものは全部 [visits.js](visits.js) にある。**測定ID(`G-…`)を書くのもこのファイルの `ID` の1か所だけ**。空の間は何も送らない。本番(`ykobashi.github.io`)以外のホストからも送らない
+- 計測に関わるものは全部 [visits.js](visits.js) にある。**測定ID(`G-…`)を書くのもこのファイルの `ID` の1か所だけ**。空の間は何も送らない。GA4 の画面が案内する `GTM-…` のタグは使わない。本番(`ykobashi.github.io`)以外のホストからも送らない
 - ファイル名に `analytics` などを入れない(広告ブロックに止められやすい)。`visits.js` や Google のスクリプトが読めなくても、一覧もゲームも普段どおり動くようにしておく(呼ぶ側は `window.visit?.()`)
 - ゲームのページには `<script src="../visits.js" data-game="<slug>"></script>` の1行だけが入る。`place_build.py` が付けるので手で書かない。読み込みの成否は `visits.js` が Unity のローダーを外から見て調べる
 - 広告向けの機能(Google シグナル、広告のパーソナライズ、広告用の Cookie)はコードで無効にしている。GA4 の管理画面でも有効にしない
@@ -89,7 +89,7 @@ Google アナリティクス 4 で、一覧とゲームのアクセス数を数�
 
 | イベント | いつ | 付ける値 |
 |---|---|---|
-| `page_view` | ページの表示(GA4 標準) | ゲームのページでは `game` |
+| `page_view` | ページの表示(GA4 標準。自動で1回送られるので、コードから送ると二重になる) | なし(どのゲームかは URL で分かる) |
 | `game_load_start` | ゲームの読み込み開始 | `game` |
 | `game_ready` | 遊べる状態になった | `game`、`load_seconds`(かかった秒数) |
 | `game_load_error` | 読み込み失敗 | `game`、`load_seconds`、`reason` |
