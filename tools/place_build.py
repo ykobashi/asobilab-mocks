@@ -34,9 +34,9 @@ FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;b
         'padding:2px;border-radius:9px;border:2px solid #f5e9d8;background:none!important}'
         '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
 LIST = "<script>window.mocksList = '../index.html';</script>"
-# Games that need a mouse and a keyboard. A phone is sent away before it loads the game.
+# Games that need a mouse and a keyboard. Without a mouse, the list asks before the game is loaded (see device.js).
 PC_ONLY = {'hand-signs'}
-AWAY = ("<script>if (matchMedia('(hover: none) and (pointer: coarse)').matches) location.replace('../pc-only.html');</script>")
+GUARD = '<script src="../device.js"></script><script>Device.guard(\'%s\')</script>'
 # The icon of the whole site, made in MokumokuMocks (Art/Site/make_icons.py).
 ICON = ('<link rel="icon" href="../favicon.ico" sizes="48x48">\n'
         '    <link rel="icon" type="image/png" href="../icon-192.png" sizes="192x192">\n'
@@ -122,8 +122,8 @@ def main():
         html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow">', 1)
     if 'mocks-fill' not in html:
         html = html.replace('</head>', '    ' + FILL + '\n  </head>', 1)
-    if slug in PC_ONLY and 'pc-only.html' not in html:
-        html = html.replace('<head>', '<head>\n    ' + AWAY, 1)
+    if slug in PC_ONLY and 'Device.guard' not in html:
+        html = html.replace('<head>', '<head>\n    ' + GUARD % slug, 1)
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
     # Phones have three pixels to a point; two are sharp enough and draw twice as fast.
     html = html.replace('// config.devicePixelRatio = 1;', 'config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);', 1)

@@ -48,15 +48,20 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
    - Unity は使っていなくても全 `Resources` フォルダをビルドに入れてしまうため、取り出した側で対象以外のゲームの `Resources` を消してからビルドする(ParcelRoom で 73MB → この処理で削減)
    - Unity 側にはゲームごとに `<ゲームフォルダ名>.Export.BuildWeb` が要る(ParcelRoom のものが見本)
 2. 配置は `tools/place_build.py` が行う(手でコピーしない)。フォルダを丸ごと置き換え(古い `Build/` が残らない)、ページに `noindex`・タイトル・「← 一覧へ」リンク(画面上)と、ゲーム画面をウィンドウいっぱいに広げる CSS を入れ、読み込み画面の Unity ロゴを消す。ゲームの中に「一覧へ」ボタンがあるもの(`window.mocksList` を読む ParcelRoom など)には、リンクの代わりに一覧の場所だけを渡す(自動で見分ける)
-3. 新しいゲームなら [index.html](index.html) にカードを足し、サムネイル(640×360 の jpg)を `thumbs/<slug>.jpg` に置く
+3. 新しいゲームなら [games.js](games.js) に1件足し(項目の意味はファイルの先頭に書いてある)、`art/` に画像と映像を置く。[index.html](index.html) は触らない
+   - `<slug>.webp`: ポスター 660×880。題字を置く側(上か下)を空けた、ゲームの見せ場の1枚。題字は重ねて表示するので、絵には入れない
+   - `<slug>-wide.webp`: 横長 1600×900。一番上の大きな表示と、5本未満のときのカードに使う
+   - `<slug>-logo.webp`: ゲームの題字(背景は透明)。横長の絵の上で読みにくい色なら、明るい版 `<slug>-logo-light.webp` も作る
+   - `<slug>.mp4`: 音なしで数秒の映像。1〜2MB 程度まで
 4. ローカル確認 → ユーザーに見てもらう → 指示があれば本番反映
 
 ### PC 専用ゲーム
 
 マウスとキーボードが要るゲームも、ダウンロードではなくブラウザで遊べる形で置く(2026-12-25、ユーザー指示)。
 
-- [tools/place_build.py](tools/place_build.py) の `PC_ONLY` に `<slug>` を足す。スマホ・タブレットで開いた人は、ゲームを読み込む前に [pc-only.html](pc-only.html) へ移る
-- 一覧のカードの `play-note` に「💻 PC 専用 / マウスとキーボード」と書く
+- [tools/place_build.py](tools/place_build.py) の `PC_ONLY` に `<slug>` を足し、[games.js](games.js) では `phone` を付けない(付けたものが「スマホ対応」、付けないものが「PC専用」と表示される)
+- マウスが使えない機器では、ゲームを読み込む前に、一覧が「このゲームではマウスとキーボードを使用します」と確認を出す(このまま遊ぶ / 戻る)。URL を直接開いた人も一覧に移して同じ確認を出す。「このまま遊ぶ」は `?play` 付きでゲームを開く
+- 判定は [device.js](device.js)。機種名ではなく、マウスとカーソル固定が使えるかで見る(マウスをつないだタブレットはそのまま遊べる)。キーボードの有無はブラウザからは分からないので、判定で締め出さず、確認を出すだけにする
 - HDRP のゲーム(`MokumokuMocksHDRP`)は Web ビルドに対応していないため、`MokumokuMocks`(URP)へ移してからビルドする
 
 ### Unity の Web ビルドの設定
@@ -73,7 +78,11 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 
 ## デザイン
 
-トップページは AsobiLabo のトップページ(`ykobashi.github.io/index.html`)の CSS 変数設計・カード・見出しを流用し、色だけ変えている。ダークモード切り替えは AsobiLabo からコピーした [theme.js](theme.js)・[theme-toggle.css](theme-toggle.css)。ゲームのページ自体は Unity の Web テンプレートのまま。
+一覧は [index.html](index.html) 1ファイル(CSS も JS もこの中)。暗い基調だけで、明るい色への切り替えは無い(2026-12-26、ユーザー指示。AsobiLabo のデザインは引き継がない)。
+
+- ゲームが5本未満なら、1本ずつ大きなカードで並べる。5本以上になると、一番上に大きな1本、その下に検索・しぼり込み・並び順の切り替えとポスターの一覧が自動で出る
+- おすすめ順(最初の並び)は `games.js` に書いた順、新着順は `date` の新しい順。一番上の大きな1本は、その機器で遊べるもののうちおすすめ順の先頭
+- ゲームのページ自体は Unity の Web テンプレートのまま
 
 アイコンは全ページ共通で、ルートの `favicon.ico`・`icon-192.png`・`apple-touch-icon.png`(AsobiLab Works のフラスコ)。元データと書き出しは `MokumokuMocks/Art/Site/`。ゲームのページには `place_build.py` が付ける。ページに指定が無いと、同じドメイン直下の AsobiLabo のアイコンが出てしまう。
 

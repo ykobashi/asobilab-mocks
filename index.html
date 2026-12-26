@@ -1,206 +1,175 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="theme.js"></script>
-<link rel="stylesheet" href="theme-toggle.css">
-<title>AsobiLab Mocks | 試作ミニゲーム置き場</title>
-<meta name="description" content="AsobiLab の試作ミニゲームを、ブラウザでそのまま遊べる置き場です。">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0a0a0c">
+<title>AsobiLab Mocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #fbf6ef;
-    --fg: #2c211d;
-    --card-bg: #ffffff;
-    --card-border: #eee2d6;
-    --accent: #e0793f;
-    --accent2: #5fae8c;
-    --accent3: #f2b84b;
-    --muted: #7a6a62;
-    --grad: linear-gradient(120deg, var(--accent), var(--accent2));
-    --hero-grid: rgba(60, 30, 20, 0.05);
-  }
-  :root[data-theme="dark"] {
-    --bg: #14100e;
-    --fg: #f3ece6;
-    --card-bg: #1f1915;
-    --card-border: #332a24;
-    --accent: #f29a62;
-    --accent2: #7cc8a6;
-    --accent3: #f5c86a;
-    --muted: #ab9d94;
-    --hero-grid: rgba(255, 255, 255, 0.06);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Hiragino Sans", "Yu Gothic", "Segoe UI", sans-serif;
-    background-color: var(--bg);
-    background-image:
-      radial-gradient(circle, var(--hero-grid) 1px, transparent 1px),
-      radial-gradient(1100px circle at 12% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
-      radial-gradient(900px circle at 100% 15%, color-mix(in srgb, var(--accent2) 9%, transparent), transparent 55%),
-      radial-gradient(1000px circle at 40% 100%, color-mix(in srgb, var(--accent3) 8%, transparent), transparent 60%);
-    background-size: 22px 22px, auto, auto, auto;
-    background-attachment: fixed;
-    color: var(--fg);
-    line-height: 1.7;
-  }
-  .hero {
-    padding: 3.6rem 1.5rem 2.2rem;
-    text-align: center;
-  }
-  header {
-    max-width: 720px;
-    margin: 0 auto;
-  }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    border-radius: 999px;
-    padding: 0.3rem 0.9rem;
-    margin-bottom: 1rem;
-  }
-  header h1 {
-    margin: 0 0 0.7rem;
-    font-size: clamp(2rem, 5vw, 2.8rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  header p {
-    margin: 0 auto;
-    max-width: 34em;
-    color: var(--muted);
-    font-size: 1rem;
-  }
-  main {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 1.5rem 3rem;
-  }
-  section {
-    margin-bottom: 2.5rem;
-  }
-  section h2 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-    padding-left: 0.7rem;
-    margin-bottom: 1.1rem;
-    border-left: 4px solid transparent;
-    border-image: var(--grad) 1;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1rem;
-  }
-  .card {
-    position: relative;
-    display: block;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  }
-  .card:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--accent) 40%, var(--card-border));
-    box-shadow: 0 10px 24px rgba(0,0,0,0.1);
-  }
-  .card img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  .card-body {
-    padding: 1rem 1.2rem 1.1rem;
-  }
-  .card h3 {
-    margin: 0 0 0.4rem;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--fg);
-  }
-  .card p {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-  .card .play-note {
-    margin-top: 0.5rem;
-    font-size: 0.78rem;
-  }
-  footer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.8rem;
-    padding: 2rem 1rem 3rem;
-  }
-  footer a {
-    color: inherit;
-  }
-</style>
-</head>
-<body>
-<button class="theme-toggle-btn" type="button" aria-label="ダークモードに切り替え">🌙</button>
-<div class="hero">
-  <header>
-    <span class="eyebrow">🧪 試作中のミニゲーム</span>
-    <h1>AsobiLab Mocks</h1>
-    <p>作りかけのミニゲームを、ブラウザでそのまま試せる置き場です。スマホで遊べるものと、PC 専用のものがあります。</p>
-  </header>
-</div>
+:root{color-scheme:dark;--bg:#0a0a0c;--ink:#f4f3f1;--soft:#a5a4a9;--pad:max(18px,min(4.4vw,72px))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}:focus-visible{outline:3px solid #fff;outline-offset:4px}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 
-<main>
-  <section id="games">
-    <h2>🎮 遊べるモック</h2>
-    <div class="grid">
-      <a class="card" href="tuck-away/index.html">
-        <img src="thumbs/tuck-away.jpg" alt="Tuck Awayのプレイ画面" width="640" height="360">
-        <div class="card-body">
-          <h3>Tuck Away</h3>
-          <p>引っ越しの荷物を、冷蔵庫や引き出しに好きなようにしまっていく。猫もいる</p>
-          <p class="play-note">PC・スマホ対応 / 縦でも横でも</p>
-        </div>
-      </a>
-      <a class="card" href="hand-signs/index.html">
-        <img src="thumbs/hand-signs.jpg" alt="印 -IN-のプレイ画面" width="640" height="360">
-        <div class="card-body">
-          <h3>印 -IN-</h3>
-          <p>5つの印を結んで術を放つ、一人称の忍術勝負。下忍・中忍・上忍から相手を選ぶ</p>
-          <p class="play-note">💻 PC 専用 / マウスとキーボード</p>
-        </div>
-      </a>
-    </div>
-  </section>
-</main>
+/* the light of the game being looked at falls on the whole page */
+.light{position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s;background-size:cover;background-position:center;filter:blur(70px) saturate(1.05)}
+.light.on{opacity:.27}
 
-<footer>
-  <p>&copy; 2026 AsobiLab Works</p>
-</footer>
-</body>
-</html>
+.head{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;padding:26px var(--pad)}
+.head h1{font:800 19px/1 Archivo,"Arial Black",sans-serif;font-stretch:125%;letter-spacing:-.01em}
+
+.hero{position:relative;height:min(74vh,720px);min-height:440px;display:flex;align-items:flex-end;padding:0 var(--pad) 34px;isolation:isolate}
+.hero .film{position:absolute;inset:0;z-index:-1;overflow:hidden;-webkit-mask:linear-gradient(#000 52%,transparent);mask:linear-gradient(#000 52%,transparent)}
+.film img,.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(10 10 12/.86),rgb(10 10 12/.35) 42%,transparent 68%),linear-gradient(rgb(10 10 12/.5),transparent 130px)}
+video{opacity:0;transition:opacity .5s}video.on{opacity:1}
+.hero .say{display:grid;justify-items:start;gap:18px}
+.logo{display:block;filter:drop-shadow(0 4px 22px rgb(0 0 0/.55))}
+.hero .logo img{height:clamp(130px,25vh,230px);width:auto;display:block}
+.hero .logo.long img{height:auto;width:min(520px,72vw)}
+.hero p{font-size:clamp(16px,1.4vw,20px);font-weight:700;text-shadow:0 1px 14px #000}
+.do{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.play{display:inline-flex;align-items:center;gap:11px;height:56px;padding:0 34px 0 28px;border-radius:99px;background:#fff;color:#0a0a0c;font-size:17px;font-weight:900;transition:background .2s,color .2s,transform .2s}
+.play svg{width:17px;height:17px;fill:currentColor}.play:hover,.wide:hover .play{background:var(--tint);color:var(--on,#fff);transform:scale(1.03)}
+.device{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}.device svg{width:17px;height:17px}.do .device{color:#fff;font-size:15px}.do .device svg{width:20px;height:20px}
+
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px var(--pad)}
+.bar::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;opacity:0;transition:opacity .25s;background:rgb(10 10 12/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.bar.stuck::before{opacity:1}
+.tabs{display:flex;gap:26px}.tabs button{height:48px;font-size:17px;font-weight:700;color:var(--soft);transition:color .2s;white-space:nowrap}.tabs button:hover{color:#fff}
+.tabs button[aria-pressed=true]{color:#fff;font-weight:900;background:linear-gradient(#fff,#fff) 0 calc(100% - 5px)/100% 2px no-repeat}.tabs sup{font-size:12px;font-weight:500;margin-left:4px;line-height:0}
+.side{display:flex;align-items:center;gap:24px}
+/* One switch: wherever it is pressed, it goes to the other side. */
+.sort{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:rgb(255 255 255/.1);font-size:14px;font-weight:700;color:#c3c2c7;white-space:nowrap}
+.sort::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:99px;background:#fff;transition:translate .28s cubic-bezier(.3,.9,.3,1)}.sort[aria-checked=true]::before{translate:100%}
+.sort i{font-style:normal}.sort>span{position:relative;display:grid;grid-auto-flow:column;place-content:center;height:38px;padding:0 17px;transition:color .2s}.sort:hover>span{color:#fff}.sort[aria-checked=false]>:first-child,.sort[aria-checked=true]>:last-child{color:#0a0a0c}
+.find{display:flex;align-items:center;gap:10px;width:270px;height:46px;padding:0 18px;border-radius:99px;background:rgb(255 255 255/.1);transition:background .2s,width .3s}.find:focus-within{background:rgb(255 255 255/.18);width:330px}
+.find svg{flex:none;width:19px;height:19px;stroke-width:2.4}.find input{flex:1;height:100%;border:0;background:none;outline:none;font-size:16px;font-weight:700}.find input::placeholder{color:#c3c2c7;opacity:1}
+
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 20px;padding:14px var(--pad) 90px}
+.game{display:block;transition:opacity .25s;animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(min(var(--i),14)*35ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+.poster{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:10px;container-type:inline-size;background:color-mix(in oklab,var(--tint) 38%,#101013);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.poster img.art,.poster video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster img.art{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(transparent 50%,rgb(0 0 0/.72));box-shadow:inset 0 0 0 1px rgb(255 255 255/.09)}
+.poster:has(.top)::after{background:none}
+.name{position:absolute;z-index:1;inset:auto 0 7cqw}.name.top{inset:11cqw 0 auto}
+.name img{display:block;margin:auto}
+.cap{padding-top:11px}.cap h2{font-size:15px;font-weight:700;line-height:1.35}
+@media(hover:hover){.game:hover .poster{transform:translateY(-8px) scale(1.025);box-shadow:0 26px 60px -14px var(--tint)}.game:hover img.art{transform:scale(1.06)}main:has(.game:hover) .game:not(:hover){opacity:.72}}
+#none{padding:60px var(--pad) 200px;font-size:18px;font-weight:700}#none button{text-decoration:underline;text-underline-offset:5px;font-weight:700}
+
+/* while there are only a few games, each one gets a stage */
+.few{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;padding-top:92px;padding-bottom:40px;min-height:100dvh}
+.wide{position:relative;overflow:hidden;border-radius:18px;min-height:min(66vh,560px);display:flex;align-items:flex-end;padding:clamp(22px,2.6vw,40px);transition:box-shadow .4s,opacity .3s;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}
+.wide .film{position:absolute;inset:0}.wide .film::after{background:linear-gradient(transparent 30%,rgb(8 8 10/.86))}.wide .film img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.wide .say{position:relative;display:grid;gap:16px;justify-items:start}.wide .logo img{display:block;width:auto;height:clamp(104px,17vh,168px)}.wide .logo.long img{height:auto;width:min(330px,68vw)}.wide p{font-size:17px;font-weight:700}
+@media(hover:hover){.wide:hover{box-shadow:0 30px 90px -20px var(--tint)}.wide:hover .film img{transform:scale(1.04)}}
+
+dialog{border:0;border-radius:20px;padding:34px 30px 26px;width:min(420px,calc(100vw - 32px));background:#1b1b20;color:#fff;text-align:center}dialog:focus{outline:none}dialog::backdrop{background:rgb(5 5 7/.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+dialog svg{width:92px;height:44px;stroke-width:1.6;margin-bottom:14px}dialog p{font-size:17px;font-weight:700;word-break:auto-phrase;text-wrap:balance}
+dialog div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}dialog button{height:54px;border-radius:99px;font-weight:900;background:rgb(255 255 255/.12)}dialog #anyway{background:#fff;color:#0a0a0c}
+@media(max-width:1000px){.find{width:200px}.find:focus-within{width:220px}.side{gap:14px}.tabs{gap:18px}.tabs button{font-size:15px}}
+@media(max-width:700px){
+  .head{padding-block:20px}.hero{height:min(66vh,560px);min-height:400px;padding-bottom:22px}.hero .film::after{background:linear-gradient(rgb(10 10 12/.88),transparent 30%,rgb(10 10 12/.72))}.hero .say{gap:12px}.hero .logo img{height:120px}.hero .logo.long img{width:min(300px,76vw)}.play{height:52px}
+  .bar{flex-wrap:wrap;padding-block:10px 8px}.side{display:contents}.find,.find:focus-within{order:-1;width:100%}.tabs{gap:13px}.tabs button{height:44px;font-size:14px}.tabs sup{display:none}.sort{font-size:13px}.sort>span{padding:0 9px}.sort i{display:none}
+  main{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 10px}.poster{border-radius:8px}.cap{padding-top:7px}.cap h2{font-size:13px}.cap .device{font-size:12px}.cap .device svg{width:15px;height:15px}
+  .few{grid-template-columns:1fr;gap:14px;padding-top:66px}.wide{min-height:41vh}
+}
+@media(max-width:430px){.tabs{gap:10px}.tabs button{font-size:13px}.bar{column-gap:8px}.sort{font-size:12px}.sort>span{padding:0 6px}}
+@media(max-width:380px){main:not(.few){grid-template-columns:repeat(3,1fr);gap:18px 8px}.cap .device{font-size:11px;gap:3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="light"></div><div class="light"></div>
+<header class="head"><h1>AsobiLab Mocks</h1></header>
+<section class="hero"></section>
+<div class="bar"><div class="tabs" role="group" aria-label="遊べる機器でしぼる"><button data-f="">すべて<sup></sup></button><button data-f="phone">スマホ対応<sup></sup></button><button data-f="pc">PC専用<sup></sup></button></div>
+<div class="side"><button class="sort" role="switch" aria-checked="false" aria-label="新着順で並べる"><span>おすすめ<i>順</i></span><span>新着<i>順</i></span></button>
+<label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="ゲームをさがす" aria-label="ゲームをさがす" autocomplete="off"></label></div></div>
+<main></main><p id="none" hidden>見つかりませんでした。<button>すべて表示する</button></p>
+<dialog tabindex="-1" autofocus aria-labelledby="needs"><svg viewBox="0 0 50 24" aria-hidden="true"><path d="M2 5h29v14H2zM6 9.5h.1M11 9.5h.1M16 9.5h.1M21 9.5h.1M26.500 9.500h.1M9 14.500h15M41 4a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0v-4a6 6 0 0 1 6-6M41 8v3"/></svg><p id="needs">このゲームではマウスとキーボードを使用します</p><div><button id="anyway">このまま遊ぶ</button><button id="back">戻る</button></div></dialog>
+<script src="games.js"></script><script src="device.js"></script><script>{
+const few = GAMES.length < 5, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $ = s => document.querySelector(s), main = $('main'), hero = $('.hero'), bar = $('.bar'), q = $('#q'), none = $('#none');
+const PC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>', PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h10v19H7zM11 18.5h2"/></svg>', GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
+const device = g => `<span class="device">${g.phone ? PHONE + 'スマホ対応' : PC + 'PC専用'}</span>`;
+const colours = g => `--tint:${g.tint};${g.on ? `--on:${g.on};` : ''}`;
+const video = g => still ? '' : `<video src="art/${g.slug}.mp4" muted loop playsinline preload="none"></video>`;
+const film = g => `<div class="film"><img src="art/${g.slug}-wide.webp" alt="">${video(g)}</div>`;
+const say = (g, play) => `<div class="say"><span class="logo ${g.logo.width > 60 ? 'long' : ''}"><img src="art/${g.slug}-logo${g.logo.light ? '-light' : ''}.webp" alt="${g.name}"></span><p>${g.line}</p><div class="do">${play}${device(g)}</div></div>`;
+const link = (g, i, css, inside) => `<a class="${css}" data-slug="${g.slug}" href="${g.slug}/" style="--i:${i};${colours(g)}">${inside}</a>`;
+const poster = g => `<div class="poster"><img class="art" src="art/${g.slug}.webp" alt="">${video(g)}<span class="name ${g.logo.at}"><img src="art/${g.slug}-logo.webp" alt="" style="width:${g.logo.width}cqw"></span></div><div class="cap"><h2>${g.name}</h2>${device(g)}</div>`;
+
+// A few games get a stage each. From five on: the first one that can be played here on top, the posters below.
+const first = GAMES.find(g => g.phone || Device.hasMouse()) || GAMES[0];
+if (few) { hero.remove(); bar.hidden = true; main.className = 'few'; }
+else hero.innerHTML = film(first) + say(first, link(first, 0, 'play', GO + '遊ぶ'));
+main.innerHTML = GAMES.map((g, i) => few ? link(g, i, 'wide', film(g) + say(g, `<span class="play">${GO}遊ぶ</span>`)) : link(g, i, 'game', poster(g))).join('');
+const tiles = [...main.children];
+
+// The light changes between two layers, so that one fades into the other.
+const lights = [...document.querySelectorAll('.light')]; let lit = 0, shown;
+function light(g) {
+  if (shown === g) return; shown = g; lit ^= 1;
+  lights[lit].style.backgroundImage = `url(art/${g.slug}.webp)`; lights[lit].classList.add('on'); lights[lit ^ 1].classList.remove('on');
+}
+light(first);
+function run(box, on) {
+  const v = box.querySelector('video'); if (!v) return;
+  if (on) v.play().then(() => v.classList.add('on')).catch(() => {}); else { v.classList.remove('on'); v.pause(); }
+}
+if (!few) new IntersectionObserver(e => run(hero, e[0].isIntersecting), { threshold: .2 }).observe(hero);
+let calm;
+tiles.forEach((t, i) => {
+  t.onpointerenter = e => { if (e.pointerType === 'touch') return; clearTimeout(calm); run(t, true); calm = setTimeout(() => light(GAMES[i]), 120); };
+  t.onpointerleave = e => { if (e.pointerType === 'touch') return; run(t, false); clearTimeout(calm); calm = setTimeout(() => light(first), 500); };
+});
+if (few && !matchMedia('(any-hover:hover)').matches) {
+  const seen = new IntersectionObserver(es => es.forEach(e => run(e.target, e.isIntersecting)), { threshold: .6 }); tiles.forEach(t => seen.observe(t));
+}
+addEventListener('scroll', () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0), { passive: true });
+
+// Hiragana and katakana, full and half width, capitals: all the same when searching.
+const plain = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+const text = GAMES.map(g => plain([g.name, g.line, g.words].join(' ')));
+const tabs = [...document.querySelectorAll('.tabs button')], order = $('.sort');
+const fits = (g, f) => !f || (f === 'phone') === !!g.phone;
+let filter = '', newest = false;
+function draw() {
+  const words = plain(q.value).split(/\s+/).filter(Boolean), hit = text.map(t => words.every(w => t.includes(w))); let left = 0;
+  tiles.forEach((t, i) => { t.hidden = !(hit[i] && fits(GAMES[i], filter)); left += !t.hidden; });
+  none.hidden = left > 0; hero.hidden = words.length > 0; bar.style.marginTop = words.length ? '64px' : '';
+  tabs.forEach(b => { b.setAttribute('aria-pressed', b.dataset.f === filter); b.lastElementChild.textContent = GAMES.filter((g, i) => hit[i] && fits(g, b.dataset.f)).length; });
+}
+function sort() {
+  const by = tiles.map((t, i) => i); if (newest) by.sort((a, b) => GAMES[b].date.localeCompare(GAMES[a].date) || a - b);
+  by.forEach((i, place) => { tiles[i].style.setProperty('--i', place); main.append(tiles[i]); });
+  order.setAttribute('aria-checked', newest);
+}
+q.oninput = () => { draw(); if (q.value) scrollTo(0, 0); };
+tabs.forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
+order.onclick = () => { newest = !newest; sort(); };
+none.querySelector('button').onclick = () => { q.value = ''; filter = ''; draw(); };
+draw(); sort();
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q && !few) { e.preventDefault(); q.focus(); } });
+q.onkeydown = e => {
+  if (e.key === 'Enter' && !e.isComposing && q.value) { const t = [...main.children].find(t => !t.hidden); if (t) t.click(); }
+  if (e.key === 'Escape') { q.value = ''; draw(); }
+};
+
+// A game for mouse and keyboard, where there seems to be no mouse: ask first.
+const ask = $('dialog'); let to;
+function asking(g) { to = `${g.slug}/?play`; ask.showModal(); ask.focus(); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-slug]'); if (!a) return;
+  const g = GAMES.find(g => g.slug === a.dataset.slug); if (g.phone) return;
+  if (Device.hasMouse(e)) a.href = `${g.slug}/?play`; else { e.preventDefault(); asking(g); }
+});
+$('#anyway').onclick = () => { location.href = to; }; $('#back').onclick = () => ask.close(); ask.onclick = e => { if (e.target === ask) ask.close(); };
+// Sent here by the page of a game, see Device.guard.
+const from = GAMES.find(g => g.slug === new URLSearchParams(location.search).get('ask'));
+if (from) { history.replaceState(null, '', location.pathname); asking(from); }
+}</script></body></html>
