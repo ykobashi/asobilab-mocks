@@ -25,7 +25,7 @@
   if (on) {
     gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
     // All settings go here: Google's script starts, and sends page_view, before it reads what config says.
-    gtag('set', { ...page, allow_google_signals: false, allow_ad_personalization_signals: false, ...(log && { debug_mode: true }) });
+    gtag('set', { ...page, allow_google_signals: false, allow_ad_personalization_signals: false });
     gtag('js', new Date());
     gtag('config', ID);
     // After the page has tidied its address, which Google's script would take for another page.
