@@ -1,4 +1,4 @@
-// The games on the list, in the order they are recommended.
+// The games on the list, in the order they are recommended. The owner decides that order: propose it and wait for the OK before changing it (see CLAUDE.md).
 //   date   when it was put here, for the order by date
 //   words  whatever someone might type to find it: readings, themes
 //   phone  can be played with a finger; without it the game needs a mouse and a keyboard (then add it to PC_ONLY in tools/place_build.py too)
