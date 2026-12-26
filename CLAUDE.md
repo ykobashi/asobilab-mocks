@@ -43,7 +43,7 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
    bash tools/build_unity_web.sh <Unity側のゲームフォルダ名> <slug> "<ゲーム名>"
    # 例: bash tools/build_unity_web.sh ParcelRoom tuck-away "Tuck Away"
    ```
-   - **MokumokuMocks 本体ではビルドしない。** 他のセッションの作りかけ(コンパイルが通らない変更)が乗っていることがあるため。スクリプトはコミット済みの `develop` を `Documents/Unity/Builds/AsobiLabMocks/<ゲームフォルダ名>` に別の作業ツリー(detached worktree)として取り出し、そこで Unity をバッチモードで動かす。Library を残すので2回目以降は速い。Unity Editor を開いたままでも動く
+   - **MokumokuMocks 本体ではビルドしない。** 他のセッションの作りかけ(コンパイルが通らない変更)が乗っていることがあるため。スクリプトはコミット済みの `develop` を、全ゲーム共用の普通のクローン `Documents/Unity/Builds/AsobiLabMocks/_web` に取り出し、そこで Unity をバッチモードで動かす(MokumokuMocks では worktree を使わないので、`git worktree` 方式に戻さない)。クローンは1つなので、同時にビルドできるのは1本だけ(2本目は止まる)。Library を残すので2回目以降は速い。Unity Editor を開いたままでも動く
    - 本体に未コミットの変更があっても、ビルドには入らない。**ビルドに入れたい変更は先に `develop` にコミットする**
    - Unity は使っていなくても全 `Resources` フォルダをビルドに入れてしまうため、取り出した側で対象以外のゲームの `Resources` を消してからビルドする(ParcelRoom で 73MB → この処理で削減)
    - Unity 側にはゲームごとに `<ゲームフォルダ名>.Export.BuildWeb` が要る(ParcelRoom のものが見本)
