@@ -17,7 +17,7 @@
     <script>window.mocksList = '../index.html';</script>
     <script>
       if (window.DecompressionStream) (function () {
-        var sizes = {"Web.data.unityweb": 45931065, "Web.framework.js.unityweb": 473239, "Web.wasm.unityweb": 49993760}, get = window.fetch;
+        var sizes = {"Web.data.unityweb": 46461758, "Web.framework.js.unityweb": 476896, "Web.wasm.unityweb": 51015136}, get = window.fetch;
         window.fetch = function (url, options) {
           var size = sizes[String(url.url || url).split('?')[0].split('/').pop()];
           return get.apply(this, arguments).then(function (r) {
