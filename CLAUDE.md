@@ -47,7 +47,7 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
    - 本体に未コミットの変更があっても、ビルドには入らない。**ビルドに入れたい変更は先に `develop` にコミットする**
    - Unity は使っていなくても全 `Resources` フォルダをビルドに入れてしまうため、取り出した側で対象以外のゲームの `Resources` を消してからビルドする(ParcelRoom で 73MB → この処理で削減)
    - Unity 側にはゲームごとに `<ゲームフォルダ名>.Export.BuildWeb` が要る(ParcelRoom のものが見本)
-2. 配置は `tools/place_build.py` が行う(手でコピーしない)。フォルダを丸ごと置き換え(古い `Build/` が残らない)、ページに `noindex`・タイトル・「← 一覧へ」リンク(画面上)と、ゲーム画面をウィンドウいっぱいに広げる CSS を入れ、読み込み画面の Unity ロゴを消す。ゲームの中に「一覧へ」ボタンがあるもの(`window.mocksList` を読む ParcelRoom など)には、リンクの代わりに一覧の場所だけを渡す(自動で見分ける)
+2. 配置は `tools/place_build.py` が行う(手でコピーしない)。フォルダを丸ごと置き換え(古い `Build/` が残らない)、ページに `noindex`・タイトル・「← 一覧へ」リンク(画面上)、アクセス解析の `visits.js` と、ゲーム画面をウィンドウいっぱいに広げる CSS を入れ、読み込み画面の Unity ロゴを消す。ゲームの中に「一覧へ」ボタンがあるもの(`window.mocksList` を読む ParcelRoom など)には、リンクの代わりに一覧の場所だけを渡す(自動で見分ける)
 3. 新しいゲームなら [games.js](games.js) に1件足し(項目の意味はファイルの先頭に書いてある)、`art/` に画像と映像を置く。[index.html](index.html) は触らない
    - `<slug>.webp`: ポスター 660×880。題字を置く側(上か下)を空けた、ゲームの見せ場の1枚。題字は重ねて表示するので、絵には入れない
    - `<slug>-wide.webp`: 横長 1600×900。一番上の大きな表示と、5本未満のときのカードに使う
@@ -73,8 +73,31 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 
 - リポジトリは公開なので、コミットの作者には GitHub の匿名用メール(`…@users.noreply.github.com`)を使う(このフォルダの `git config user.email` に設定済み)。個人のメールアドレスや PC のユーザー名をファイルにもコミットにも入れない
 - 一覧から人に URL を渡して遊んでもらう用途で、検索には載せない。全ページに `<meta name="robots" content="noindex, nofollow">` を入れる(`robots.txt` はドメイン直下の AsobiLabo 側にしか効かないので使わない)
-- AsobiLabo と違い、広告(AdSense)・アクセス解析(GA4)・OGP・更新履歴は入れていない
+- アクセス解析(GA4)は入れている(下の「アクセス解析」)。AsobiLabo と違い、広告(AdSense)・OGP・更新履歴は入れていない
 - `.nojekyll` は消さない(Jekyll の加工を止めるため)
+
+## アクセス解析(GA4)
+
+Google アナリティクス 4 で、一覧とゲームのアクセス数を数える(2026-12-27、ユーザー指示)。プロパティは AsobiLabo と分けた、このサイト専用のもの。
+
+- 計測に関わるものは全部 [visits.js](visits.js) にある。**測定ID(`G-…`)を書くのもこのファイルの `ID` の1か所だけ**。空の間は何も送らない。本番(`ykobashi.github.io`)以外のホストからも送らない
+- ファイル名に `analytics` などを入れない(広告ブロックに止められやすい)。`visits.js` や Google のスクリプトが読めなくても、一覧もゲームも普段どおり動くようにしておく(呼ぶ側は `window.visit?.()`)
+- ゲームのページには `<script src="../visits.js" data-game="<slug>"></script>` の1行だけが入る。`place_build.py` が付けるので手で書かない。読み込みの成否は `visits.js` が Unity のローダーを外から見て調べる
+- 広告向けの機能(Google シグナル、広告のパーソナライズ、広告用の Cookie)はコードで無効にしている。GA4 の管理画面でも有効にしない
+- 一覧の一番下に、集計していることの説明と Google のページへのリンクを出している。消さない
+- 確認: `http://localhost:8081/?visits=log` を開くと、そのタブでは、送る内容が console に `[visits]` 付きで出る(ローカルでは `not sent`)。ゲームへ移っても続く。本番で開くと実際に送り、GA4 の DebugView にも出る
+
+| イベント | いつ | 付ける値 |
+|---|---|---|
+| `page_view` | ページの表示(GA4 標準) | ゲームのページでは `game` |
+| `game_load_start` | ゲームの読み込み開始 | `game` |
+| `game_ready` | 遊べる状態になった | `game`、`load_seconds`(かかった秒数) |
+| `game_load_error` | 読み込み失敗 | `game`、`load_seconds`、`reason` |
+| `pc_notice_show` | PC 専用ゲームの確認を表示 | `game` |
+| `pc_notice_play` | 「このまま遊ぶ」 | `game` |
+| `pc_notice_back` | 「戻る」(Esc や枠の外を押したときも) | `game` |
+
+`game` は slug。GA4 のレポートで `game`・`reason`・`load_seconds` を使うには、管理画面の「カスタム定義」に登録する(`game` と `reason` はイベント スコープのディメンション、`load_seconds` は指標)。登録する前の分はさかのぼって出ない。
 
 ## デザイン
 
