@@ -93,3 +93,5 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 |---|---|---|
 | `tuck-away/` | Tuck Away | `MokumokuMocks/Assets/Games/ParcelRoom` |
 | `hand-signs/`(PC 専用) | 印 -IN- | `MokumokuMocks/Assets/Games/Ninjutsu` |
+| `way-home/`(PC 専用) | 帰り道 | `MokumokuMocks/Assets/Games/KaeriMichi` |
+| `bathtub-war/`(PC 専用) | 湯船大戦 | `MokumokuMocks/Assets/Games/YubuneTaisen` |

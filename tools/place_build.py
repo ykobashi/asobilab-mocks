@@ -35,7 +35,7 @@ FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;b
         '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
 LIST = "<script>window.mocksList = '../index.html';</script>"
 # Games that need a mouse and a keyboard. Without a mouse, the list asks before the game is loaded (see device.js).
-PC_ONLY = {'hand-signs'}
+PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war'}
 GUARD = '<script src="../device.js"></script><script>Device.guard(\'%s\')</script>'
 # The icon of the whole site, made in MokumokuMocks (Art/Site/make_icons.py).
 ICON = ('<link rel="icon" href="../favicon.ico" sizes="48x48">\n'

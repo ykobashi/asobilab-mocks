@@ -1,6 +1,6 @@
 // Writes down every shader program a placed game uses, so that its page can prepare them while the game is still being downloaded.
 //
-//   node tools/capture_shaders.mjs <slug> ["wait 8; click .36 .81; wait 12; key 2 5 1; click .5 .5; wait 3"]
+//   node tools/capture_shaders.mjs <slug> ["wait 8; click .36 .81; wait 12; key 2 5 1; hold F2; click .5 .5; wait 3"]
 //
 // A browser compiles shaders when a game first asks for them, one after the other, and everything stands still meanwhile (16 s in the first
 // build of hand-signs). Programs it has seen before come from its cache. The page therefore compiles the same sources in the background, all
@@ -27,7 +27,7 @@ const profile = mkdtempSync(join(tmpdir(), 'mocks-shaders-')), W = 960, H = 540;
 const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
   '--ignore-gpu-blocklist', '--no-first-run', '--mute-audio', `--window-size=${W},${H}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 const quit = code => { chrome.kill(); server.close(); setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch { /* still being closed */ } process.exit(code); }, 1500); };
-setTimeout(() => { console.error('capture_shaders: took too long'); quit(1); }, 180000);
+setTimeout(() => { console.error('capture_shaders: took too long'); quit(1); }, 300000);
 const port = await new Promise(r => { let text = ''; chrome.stderr.on('data', d => { const m = (text += d).match(/127\.0\.0\.1:(\d+)/); if (m) r(m[1]); }); });
 const sleep = s => new Promise(r => setTimeout(r, s * 1000));
 const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page');
@@ -57,6 +57,11 @@ const mouse = (type, x, y, more = {}) => send('Input.dispatchMouseEvent', { type
 for (const [what, ...a] of steps.split(';').map(s => s.trim().split(/\s+/))) {
   if (what === 'wait') await sleep(+a[0]);
   else if (what === 'click') { await mouse('mouseMoved', ...a); await sleep(.2); await mouse('mousePressed', ...a, { button: 'left', buttons: 1, clickCount: 1 }); await sleep(.2); await mouse('mouseReleased', ...a, { button: 'left', clickCount: 1 }); }
+  else if (what === 'hold') { // hold KeyW 1.5, hold F2 .1: any key by its code
+    const [code, time = .12] = a, vk = { Space: 32, Enter: 13, ShiftLeft: 16 }[code] ?? (/^F\d+$/.test(code) ? 111 + +code.slice(1) : code.slice(-1).charCodeAt(0));
+    const key = { code, windowsVirtualKeyCode: vk, key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code === 'Space' ? ' ' : code };
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key }); await sleep(+time); await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key }); await sleep(.1);
+  }
   else if (what === 'key') for (const k of a) { const key = { key: k, code: 'Digit' + k, windowsVirtualKeyCode: k.charCodeAt(0) }; await send('Input.dispatchKeyEvent', { type: 'keyDown', text: k, ...key }); await sleep(.12); await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key }); await sleep(.25); }
 }
 const programs = JSON.parse(await js('JSON.stringify(__programs)')), seen = new Set(), list = programs.filter(p => { const k = JSON.stringify(p); return !seen.has(k) && seen.add(k); });
