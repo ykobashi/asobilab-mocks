@@ -19,6 +19,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import make_cards
+
 ROOT = Path(__file__).resolve().parents[1]
 BACK = ('<a href="../index.html" style="position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:10;'
         'padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.85);'
@@ -147,6 +149,10 @@ def main():
         html = re.sub(r'<body([^>]*)>', lambda m: m.group(0) + '\n    ' + back, html, count=1)
     with open(target / 'index.html', 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
+    if slug in make_cards.games():
+        make_cards.write_tags(slug)
+    else:
+        print('Not in games.js yet: add it there, then run tools/make_cards.py for its card on X')
 
     size = sum(f.stat().st_size for f in target.rglob('*') if f.is_file())
     print(f'Placed {source} -> {target} ({size / 1e6:.1f} MB)')
