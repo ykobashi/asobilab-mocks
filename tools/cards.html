@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- The pictures X shows for a link, 1200x630. cards.html?<slug> is one game, cards.html alone is the list. make_cards.py takes the pictures. -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&display=block">
+<style>
+body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#0a0a0c}
+img,i{position:absolute;display:block}
+.strip{position:absolute;top:0;bottom:0;overflow:hidden}
+.strip img{height:100%;left:50%;transform:translateX(-50%)}
+h1{position:absolute;inset:410px 0 auto;margin:0;text-align:center;color:#fff;font:800 100px/1 Archivo;font-stretch:125%;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 4px 30px rgb(0 0 0/.75)}
+</style></head><body><script src="../games.js"></script><script>
+// art: left, top and width of the wide picture. logo: left, top and width of the lettering. light: the light lettering. shade: a CSS background between the two.
+// Keep the lettering near the middle: some places cut the sides off.
+const CARDS = {
+  'hand-signs': { art: [-330, -150, 1520], logo: [660, 95, 360], shade: 'radial-gradient(closest-side at 840px 315px,rgb(10 0 0/.72),transparent)' },
+  'way-home': { art: [0, 0, 1200], logo: [340, 46, 520], shade: 'linear-gradient(rgb(20 0 0/.5),transparent 45%)' },
+  'bathtub-war': { art: [-160, -62, 1360], logo: [575, 225, 560], shade: 'radial-gradient(closest-side at 855px 300px,rgb(0 0 0/.75),rgb(0 0 0/.45) 60%,transparent)' },
+  'tuck-away': { art: [235, -10, 1152], logo: [70, 262, 400], light: true, shade: 'linear-gradient(90deg,#8d6a50 8%,rgb(141 106 80/.75) 30%,transparent 48%)' },
+};
+const slug = location.search.slice(1), card = CARDS[slug], put = (src, [x, y, w], more = '') => `<img src="../art/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${more}">`;
+if (card) document.body.insertAdjacentHTML('beforeend',
+  // Whatever the picture does not reach gets its own mirror image.
+  put(slug + '-wide', [card.art[0] - card.art[2] + 1, card.art[1], card.art[2]], 'transform:scaleX(-1)') + put(slug + '-wide', [card.art[0] + card.art[2] - 1, card.art[1], card.art[2]], 'transform:scaleX(-1)') +
+  put(slug + '-wide', card.art) + `<i style="inset:0;background:${card.shade}"></i>` + put(slug + (card.light ? '-logo-light' : '-logo'), card.logo));
+else {
+  const w = 1200 / GAMES.length;
+  document.body.insertAdjacentHTML('beforeend', GAMES.map((g, i) => `<div class="strip" style="left:${i * w}px;width:${w + 1}px"><img src="../art/${g.slug}.webp"></div>`).join('') +
+    '<i style="inset:0;background:linear-gradient(transparent 45%,rgb(10 10 12/.8) 72%,rgb(10 10 12/.9))"></i><h1>AsobiLab Mocks</h1>');
+}
+</script></body></html>

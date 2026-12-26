@@ -53,6 +53,7 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
    - `<slug>-wide.webp`: 横長 1600×900。一番上の大きな表示と、5本未満のときのカードに使う
    - `<slug>-logo.webp`: ゲームの題字(背景は透明)。横長の絵の上で読みにくい色なら、明るい版 `<slug>-logo-light.webp` も作る
    - `<slug>.mp4`: 音なしで数秒の映像。1〜2MB 程度まで
+   - `<slug>-card.jpg`: X に URL を貼ったときに出る画像 1200×630。[tools/cards.html](tools/cards.html) の `CARDS` に配置を1行足し、`python tools/make_cards.py <slug>` で画像とページのタグを作る(手で作らない)。名前・説明・絵・題字を変えたときと、トップの画像(`python tools/make_cards.py` で全部)も同じ
 4. ローカル確認 → ユーザーに見てもらう → 指示があれば本番反映
 
 ### PC 専用ゲーム
@@ -73,7 +74,8 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 
 - リポジトリは公開なので、コミットの作者には GitHub の匿名用メール(`…@users.noreply.github.com`)を使う(このフォルダの `git config user.email` に設定済み)。個人のメールアドレスや PC のユーザー名をファイルにもコミットにも入れない
 - 一覧から人に URL を渡して遊んでもらう用途で、検索には載せない。全ページに `<meta name="robots" content="noindex, nofollow">` を入れる(`robots.txt` はドメイン直下の AsobiLabo 側にしか効かないので使わない)
-- AsobiLabo と違い、広告(AdSense)・アクセス解析(GA4)・OGP・更新履歴は入れていない
+- AsobiLabo と違い、広告(AdSense)・アクセス解析(GA4)・更新履歴は入れていない
+- X のカード用に、OGP と `twitter:card` のタグを全ページに入れている(2026-12-27、ユーザー指示)。X は JavaScript を実行しないので、HTML に直接書く。`noindex` は検索向けなのでそのまま
 - `.nojekyll` は消さない(Jekyll の加工を止めるため)
 
 ## デザイン
