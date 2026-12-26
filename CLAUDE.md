@@ -75,6 +75,8 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 
 トップページは AsobiLabo のトップページ(`ykobashi.github.io/index.html`)の CSS 変数設計・カード・見出しを流用し、色だけ変えている。ダークモード切り替えは AsobiLabo からコピーした [theme.js](theme.js)・[theme-toggle.css](theme-toggle.css)。ゲームのページ自体は Unity の Web テンプレートのまま。
 
+アイコンは全ページ共通で、ルートの `favicon.ico`・`icon-192.png`・`apple-touch-icon.png`(AsobiLab Works のフラスコ)。元データと書き出しは `MokumokuMocks/Art/Site/`。ゲームのページには `place_build.py` が付ける。ページに指定が無いと、同じドメイン直下の AsobiLabo のアイコンが出てしまう。
+
 ## ゲーム一覧
 
 | ディレクトリ | 名前 | Unity 側 |
