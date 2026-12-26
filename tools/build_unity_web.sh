@@ -5,10 +5,11 @@
 #   e.g. bash tools/build_unity_web.sh ParcelRoom tuck-away "Tuck Away"
 # The steps play a little of the game to find out which shaders it needs, see capture_shaders.mjs.
 #
-# The build runs in a separate checkout (a detached git worktree of MokumokuMocks under
-# Documents/Unity/Builds/AsobiLabMocks/<GameFolder>), never in the Unity project itself:
+# The build runs in a separate checkout (one plain clone of MokumokuMocks that every game
+# shares, Documents/Unity/Builds/AsobiLabMocks/_web), never in the Unity project itself:
 # other sessions may have unfinished work there that does not compile. The checkout keeps
-# its Library between runs, so only the first build is slow.
+# its Library between runs, so only the first build is slow. Build one game at a time.
+# It is a clone and not a git worktree on purpose: MokumokuMocks does not use worktrees.
 #
 # Unity puts every Resources folder into a build, even when the scene never loads it, so
 # the other games' Resources folders are deleted in that checkout before building.
@@ -16,16 +17,19 @@ set -euo pipefail
 
 game=${1:?GameFolder}; slug=${2:?slug}; title=${3:?title}
 mocks="$HOME/Documents/Unity/MokumokuMocks"
-work="$HOME/Documents/Unity/Builds/AsobiLabMocks/$game"
+work="$HOME/Documents/Unity/Builds/AsobiLabMocks/_web"
 unity="C:/Program Files/Unity/Hub/Editor/6000.0.67f1/Editor/Unity.exe"
 site="$(cd "$(dirname "$0")/.." && pwd)"
 
-if [ -d "$work/.git" ] || [ -f "$work/.git" ]; then
-  git -C "$work" reset -q --hard develop
-  git -C "$work" clean -qfd -e Library -e Builds -e Logs -e UserSettings
-else
-  git -C "$mocks" worktree add -q --detach "$work" develop
-fi
+# One build at a time: a second run would reset the files under the first.
+mkdir -p "$(dirname "$work")"
+mkdir "$work.lock" 2>/dev/null || { echo "Another build is using $work. If none is running, delete $work.lock"; exit 1; }
+trap 'rmdir "$work.lock"' EXIT
+
+[ -d "$work/.git" ] || git clone -q --branch develop "$mocks" "$work"
+git -C "$work" fetch -q origin develop
+git -C "$work" reset -q --hard origin/develop
+git -C "$work" clean -qfd -e Library -e Builds -e Logs -e UserSettings
 echo "Building $game from $(git -C "$work" log --oneline -1)"
 
 for dir in "$work"/Assets/Games/*/; do
