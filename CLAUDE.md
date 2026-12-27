@@ -76,6 +76,7 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
 - 一覧から人に URL を渡して遊んでもらう用途で、検索には載せない。全ページに `<meta name="robots" content="noindex, nofollow">` を入れる(`robots.txt` はドメイン直下の AsobiLabo 側にしか効かないので使わない)
 - AsobiLabo と違い、広告(AdSense)・アクセス解析(GA4)・更新履歴は入れていない
 - X のカード用に、OGP と `twitter:card` のタグを全ページに入れている(2026-12-27、ユーザー指示)。X は JavaScript を実行しないので、HTML に直接書く。`noindex` は検索向けなのでそのまま
+- 動画・配信での利用ルールは [guidelines/index.html](guidelines/index.html)(一覧の一番下からリンク)。日本語と英語を1ページに書いてあるので、直すときは両方と日付を直す
 - `.nojekyll` は消さない(Jekyll の加工を止めるため)
 
 ## デザイン

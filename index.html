@@ -72,6 +72,8 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:
 @media(hover:hover){.game:hover .poster{transform:translateY(-8px) scale(1.025);box-shadow:0 26px 60px -14px var(--tint)}.game:hover img.art{transform:scale(1.06)}main:has(.game:hover) .game:not(:hover){opacity:.72}}
 #none{padding:60px var(--pad) 200px;font-size:18px;font-weight:700}#none button{text-decoration:underline;text-underline-offset:5px;font-weight:700}
 
+footer{display:flex;flex-wrap:wrap;gap:0 26px;padding:0 var(--pad) 28px;font-size:14px;font-weight:700;color:var(--soft)}footer a{padding:11px 0}footer a:hover{color:#fff}
+
 /* while there are only a few games, each one gets a stage */
 .few{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;padding-top:92px;padding-bottom:40px;min-height:100dvh}
 .wide{position:relative;overflow:hidden;border-radius:18px;min-height:min(66vh,560px);display:flex;align-items:flex-end;padding:clamp(22px,2.6vw,40px);transition:box-shadow .4s,opacity .3s;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}
@@ -100,6 +102,7 @@ dialog div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}d
 <div class="side"><button class="sort" role="switch" aria-checked="false" aria-label="新着順で並べる"><span>おすすめ<i>順</i></span><span>新着<i>順</i></span></button>
 <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="ゲームをさがす" aria-label="ゲームをさがす" autocomplete="off"></label></div></div>
 <main></main><p id="none" hidden>見つかりませんでした。<button>すべて表示する</button></p>
+<footer><a href="guidelines/">動画・配信での利用について</a><a href="guidelines/#en" lang="en">Videos &amp; streaming</a></footer>
 <dialog tabindex="-1" autofocus aria-labelledby="needs"><svg viewBox="0 0 50 24" aria-hidden="true"><path d="M2 5h29v14H2zM6 9.5h.1M11 9.5h.1M16 9.5h.1M21 9.5h.1M26.500 9.500h.1M9 14.500h15M41 4a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0v-4a6 6 0 0 1 6-6M41 8v3"/></svg><p id="needs">このゲームではマウスとキーボードを使用します</p><div><button id="anyway">このまま遊ぶ</button><button id="back">戻る</button></div></dialog>
 <script src="games.js"></script><script src="device.js"></script><script>{
 const few = GAMES.length < 5, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
