@@ -3,6 +3,7 @@
 // so the answer only decides whether to ask first. It never locks anyone out.
 const Device = {
   mouse: false,
+  leaving: false,   // the page is being left for the list, see visits.js
   hasMouse(press) {
     if (press && press.pointerType === 'mouse') this.mouse = true;
     const mouse = this.mouse || matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;
@@ -11,7 +12,7 @@ const Device = {
   // On the page of such a game: whoever comes straight here is asked on the list, before anything is downloaded. ?play is the answer.
   guard(slug) {
     if (new URLSearchParams(location.search).has('play')) history.replaceState(null, '', location.pathname);
-    else if (!this.hasMouse()) location.replace('../index.html?ask=' + slug);
+    else if (!this.hasMouse()) { this.leaving = true; location.replace('../index.html?ask=' + slug); }
   },
 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Device.mouse = true; }, { passive: true });

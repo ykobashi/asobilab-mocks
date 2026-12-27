@@ -5,7 +5,7 @@
 The folder is replaced as a whole, so stale Build/ files never linger. The page
 gets the same noindex tag as the top page, its title, a way back to the list,
 and a style that makes the game fill the window on every screen and leaves the
-Unity logo out of the loading screen.
+Unity logo out of the loading screen. It also gets the script that counts visits.
 
 The way back is a link on top of the game, unless the game has its own button for
 it: such a game reads window.mocksList (see ParcelRoom.jslib in MokumokuMocks).
@@ -43,6 +43,8 @@ LIST = "<script>window.mocksList = '../index.html';</script>"
 PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war'}
 LANG = '<script src="../lang.js"></script>'
 GUARD = '<script src="../device.js"></script><script>Device.guard(\'%s\')</script>'
+# Counts visits and how loading went, see visits.js. After GUARD, which may leave the page.
+VISITS = '<script src="../visits.js" data-game="%s"></script>'
 # The icon of the whole site, made in MokumokuMocks (Art/Site/make_icons.py).
 ICON = ('<link rel="icon" href="../favicon.ico" sizes="48x48">\n'
         '    <link rel="icon" type="image/png" href="../icon-192.png" sizes="192x192">\n'
@@ -115,6 +117,16 @@ def english_title(slug):
     return f'<script>Lang.title({json.dumps(m[1])})</script>' if m else ''
 
 
+def add_visits(html, slug):
+    """Once, right in front of the robots tag: behind GUARD, ahead of everything that loads the game."""
+    if '../visits.js' in html:
+        return html
+    done = re.sub(r'<meta name="robots"', lambda m: VISITS % slug + '\n    ' + m.group(0), html, count=1)
+    if done == html:
+        sys.exit('No robots tag to put visits.js in front of')
+    return done
+
+
 def main():
     if len(sys.argv) != 4:
         sys.exit(__doc__)
@@ -138,6 +150,7 @@ def main():
         html = html.replace('</title>', '</title>\n    ' + LANG + english_title(slug), 1)
     if slug in PC_ONLY and 'Device.guard' not in html:
         html = html.replace('<head>', '<head>\n    ' + GUARD % slug, 1)
+    html = add_visits(html, slug)
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
     # Phones have three pixels to a point; two are sharp enough and draw twice as fast.
     html = html.replace('// config.devicePixelRatio = 1;', 'config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);', 1)

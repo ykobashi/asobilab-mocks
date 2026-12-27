@@ -73,6 +73,9 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:
 @media(hover:hover){.game:hover .poster{transform:translateY(-8px) scale(1.025);box-shadow:0 26px 60px -14px var(--tint)}.game:hover img.art{transform:scale(1.06)}main:has(.game:hover) .game:not(:hover){opacity:.72}}
 #none{padding:60px var(--pad) 200px;font-size:18px;font-weight:700}#none button{text-decoration:underline;text-underline-offset:5px;font-weight:700}
 
+footer{display:flex;flex-wrap:wrap;gap:0 26px;padding:0 var(--pad) 28px;font-size:14px;font-weight:700;color:var(--soft)}footer a{padding:11px 0}footer a:hover{color:#fff}
+footer p{flex-basis:100%;margin-top:6px;font-size:12px;font-weight:500;line-height:1.8;word-break:auto-phrase}footer p a{display:inline-block;padding:0;text-decoration:underline;text-underline-offset:4px}
+
 /* while there are only a few games, each one gets a stage */
 .few{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;padding-top:92px;padding-bottom:40px;min-height:100dvh}
 .wide{position:relative;overflow:hidden;border-radius:18px;min-height:min(66vh,560px);display:flex;align-items:flex-end;padding:clamp(22px,2.6vw,40px);transition:box-shadow .4s,opacity .3s;animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}
@@ -101,8 +104,11 @@ dialog div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}d
 <div class="side"><button class="sort" role="switch" aria-checked="false" aria-label="新着順で並べる"><span><b class="ja">おすすめ<i>順</i></b><b class="en">Our picks</b></span><span><b class="ja">新着<i>順</i></b><b class="en">Newest</b></span></button>
 <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="ゲームをさがす" aria-label="ゲームをさがす" autocomplete="off"></label></div></div>
 <main></main><p id="none" hidden><span class="ja">見つかりませんでした。</span><span class="en">Nothing found. </span><button><span class="ja">すべて表示する</span><span class="en">Show all</span></button></p>
+<footer><a href="guidelines/">動画・配信での利用について</a><a href="guidelines/#en" lang="en">Videos &amp; streaming</a>
+<p class="ja">アクセス状況を知るため、Google アナリティクス(Cookie を使用)で集計しています。<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google によるデータの扱い</a></p>
+<p class="en">Visits are counted with Google Analytics, which uses cookies. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses the data</a></p></footer>
 <dialog tabindex="-1" autofocus aria-labelledby="needs"><svg viewBox="0 0 50 24" aria-hidden="true"><path d="M2 5h29v14H2zM6 9.5h.1M11 9.5h.1M16 9.5h.1M21 9.5h.1M26.500 9.500h.1M9 14.500h15M41 4a6 6 0 0 1 6 6v4a6 6 0 0 1-12 0v-4a6 6 0 0 1 6-6M41 8v3"/></svg><p id="needs"><span class="ja">このゲームではマウスとキーボードを使用します</span><span class="en">This game needs a mouse and a keyboard</span></p><div><button id="anyway"><span class="ja">このまま遊ぶ</span><span class="en">Play anyway</span></button><button id="back"><span class="ja">戻る</span><span class="en">Go back</span></button></div></dialog>
-<script src="games.js"></script><script src="device.js"></script><script>{
+<script src="games.js"></script><script src="device.js"></script><script src="visits.js"></script><script>{
 const few = GAMES.length < 5, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const $ = s => document.querySelector(s), main = $('main'), hero = $('.hero'), bar = $('.bar'), q = $('#q'), none = $('#none');
 const PC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>', PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h10v19H7zM11 18.5h2"/></svg>', GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
@@ -182,14 +188,16 @@ Lang.changed = to => {
 Lang.changed(Lang.now); $('#lang').onclick = () => Lang.set(Lang.now === 'en' ? 'ja' : 'en');
 
 // A game for mouse and keyboard, where there seems to be no mouse: ask first.
-const ask = $('dialog'); let to;
-function asking(g) { to = `${g.slug}/?play`; ask.showModal(); ask.focus(); }
+const ask = $('dialog'); let to, asked;
+const count = name => window.visit?.(name, { game: asked });   // see visits.js
+function asking(g) { asked = g.slug; to = `${g.slug}/?play`; ask.showModal(); ask.focus(); count('pc_notice_show'); }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-slug]'); if (!a) return;
   const g = GAMES.find(g => g.slug === a.dataset.slug); if (g.phone) return;
   if (Device.hasMouse(e)) a.href = `${g.slug}/?play`; else { e.preventDefault(); asking(g); }
 });
-$('#anyway').onclick = () => { location.href = to; }; $('#back').onclick = () => ask.close(); ask.onclick = e => { if (e.target === ask) ask.close(); };
+$('#anyway').onclick = () => { count('pc_notice_play'); location.href = to; }; $('#back').onclick = () => ask.close(); ask.onclick = e => { if (e.target === ask) ask.close(); };
+ask.onclose = () => count('pc_notice_back');   // the button, Escape or a press outside
 // Sent here by the page of a game, see Device.guard.
 const from = GAMES.find(g => g.slug === new URLSearchParams(location.search).get('ask'));
 if (from) { history.replaceState(null, '', location.pathname); asking(from); }
