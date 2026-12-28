@@ -3,9 +3,8 @@
   "configurations": [
     {
       "name": "static-site",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8081"],
-      "port": 8081
+      "url": "http://localhost:8080",
+      "port": 8080
     }
   ]
 }
