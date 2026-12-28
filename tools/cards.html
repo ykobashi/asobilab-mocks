@@ -6,7 +6,7 @@
 body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#0a0a0c}
 img,i{position:absolute;display:block}
 .strip{position:absolute;top:0;bottom:0;overflow:hidden}
-.strip img{height:100%;left:50%;transform:translateX(-50%)}
+.strip img{top:0;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 h1{position:absolute;inset:410px 0 auto;margin:0;text-align:center;color:#fff;font:800 100px/1 Archivo;font-stretch:125%;letter-spacing:-.02em;white-space:nowrap;text-shadow:0 4px 30px rgb(0 0 0/.75)}
 </style></head><body><script src="../games.js"></script><script>
 // art: left, top and width of the wide picture. logo: left, top and width of the lettering. light: the light lettering. shade: a CSS background between the two.
@@ -19,14 +19,18 @@ const CARDS = {
   'window-ninja': { art: [0, -30, 1200], logo: [50, 285, 560], shade: 'linear-gradient(transparent 35%,rgb(12 5 4/.75))' },
   'tuck-away': { art: [235, -10, 1152], logo: [70, 262, 400], light: true, shade: 'linear-gradient(90deg,#8d6a50 8%,rgb(141 106 80/.75) 30%,transparent 48%)' },
 };
+// The list: left and width of each poster in its strip, chosen for strips 240 wide (five games). Others are centred at full height.
+const STRIPS = {
+  'hand-signs': [-105, 472], 'way-home': [-117, 472], 'rain-or-shine': [-12, 354], 'bathtub-war': [-22, 425], 'tuck-away': [-10, 300],
+};
 const slug = location.search.slice(1), card = CARDS[slug], put = (src, [x, y, w], more = '') => `<img src="../art/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${more}">`;
 if (card) document.body.insertAdjacentHTML('beforeend',
   // Whatever the picture does not reach gets its own mirror image.
   put(slug + '-wide', [card.art[0] - card.art[2] + 1, card.art[1], card.art[2]], 'transform:scaleX(-1)') + put(slug + '-wide', [card.art[0] + card.art[2] - 1, card.art[1], card.art[2]], 'transform:scaleX(-1)') +
   put(slug + '-wide', card.art) + `<i style="inset:0;background:${card.shade}"></i>` + put(slug + (card.light ? '-logo-light' : '-logo'), card.logo));
 else {
-  const w = 1200 / GAMES.length;
-  document.body.insertAdjacentHTML('beforeend', GAMES.map((g, i) => `<div class="strip" style="left:${i * w}px;width:${w + 1}px"><img src="../art/${g.slug}.webp"></div>`).join('') +
+  const w = 1200 / GAMES.length, place = g => { const [x, wide] = STRIPS[g.slug] ?? [120 - 236, 472]; return `left:${x + w / 2 - 120}px;width:${wide}px`; };
+  document.body.insertAdjacentHTML('beforeend', GAMES.map((g, i) => `<div class="strip" style="left:${i * w}px;width:${w + 1}px"><img src="../art/${g.slug}.webp" style="${place(g)}"></div>`).join('') +
     '<i style="inset:0;background:linear-gradient(transparent 45%,rgb(10 10 12/.8) 72%,rgb(10 10 12/.9))"></i><h1>AsobiLab Mocks</h1>');
 }
 </script></body></html>

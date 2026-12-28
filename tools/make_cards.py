@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHROME = os.environ.get('CHROME', 'C:/Program Files/Google/Chrome/Application/chrome.exe')
 
 URL = 'https://ykobashi.github.io/asobilab-mocks/'
+LIST_CARD = 'card.jpg?v=2'  # X keeps a picture under its address: count up when the list's picture changes, also in guidelines/index.html
 
 
 def games():
@@ -39,7 +40,7 @@ def write_tags(slug):
     """Put the tags into the page of a game, or of the list ('')."""
     title, line = games()[slug] if slug else ('AsobiLab Mocks', 'ブラウザですぐ遊べるミニゲーム集')
     tags = [('property', 'og:type', 'website'), ('property', 'og:site_name', 'AsobiLab Mocks'), ('property', 'og:title', title), ('property', 'og:description', line),
-            ('property', 'og:url', URL + (f'{slug}/' if slug else '')), ('property', 'og:image', f"{URL}art/{f'{slug}-card' if slug else 'card'}.jpg"),
+            ('property', 'og:url', URL + (f'{slug}/' if slug else '')), ('property', 'og:image', f"{URL}art/{f'{slug}-card.jpg' if slug else LIST_CARD}"),
             ('property', 'og:image:width', '1200'), ('property', 'og:image:height', '630'),
             ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:site', '@AsobiLabWorks')]
     path = ROOT / slug / 'index.html'
