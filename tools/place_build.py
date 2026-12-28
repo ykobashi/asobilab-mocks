@@ -9,6 +9,8 @@ Unity logo out of the loading screen. It also gets the script that counts visits
 
 The way back is a link on top of the game, unless the game has its own button for
 it: such a game reads window.mocksList (see ParcelRoom.jslib in MokumokuMocks).
+
+The language comes from lang.js, the English title from games.js.
 """
 import gzip
 import json
@@ -22,7 +24,7 @@ import make_cards
 ROOT = Path(__file__).resolve().parents[1]
 BACK = ('<a href="../index.html" style="position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:10;'
         'padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.85);'
-        'color:#2c211d;font:12px sans-serif;text-decoration:none">← 一覧へ</a>')
+        'color:#2c211d;font:12px sans-serif;text-decoration:none"><span class="ja">← 一覧へ</span><span class="en">← All games</span></a>')
 # Unity's default page keeps a fixed 960x600 canvas on desktop; fill the window everywhere.
 FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;background:#231f20}'
         '#unity-container{position:fixed!important;left:0!important;top:0!important;'
@@ -32,12 +34,14 @@ FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;b
         '#unity-footer,#unity-logo{display:none!important}'
         '#unity-loading-bar{width:240px;text-align:center}'
         '#unity-loading-bar::before{content:"読み込み中…";color:#f5e9d8;font:700 16px sans-serif;letter-spacing:.1em}'
+        '[lang=en] #unity-loading-bar::before{content:"Loading…"}[lang=en] .ja,[lang=ja] .en{display:none}'
         '#unity-progress-bar-empty{box-sizing:border-box;width:100%!important;height:12px!important;margin:12px 0 0!important;'
         'padding:2px;border-radius:9px;border:2px solid #f5e9d8;background:none!important}'
         '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
 LIST = "<script>window.mocksList = '../index.html';</script>"
 # Games that need a mouse and a keyboard. Without a mouse, the list asks before the game is loaded (see device.js).
-PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war'}
+PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war', 'rain-or-shine', 'puddle-cat', 'window-ninja'}
+LANG = '<script src="../lang.js"></script>'
 GUARD = '<script src="../device.js"></script><script>Device.guard(\'%s\')</script>'
 # Counts visits and how loading went, see visits.js. After GUARD, which may leave the page.
 VISITS = '<script src="../visits.js" data-game="%s"></script>'
@@ -107,6 +111,12 @@ def has_own_button(build):
     return False
 
 
+def english_title(slug):
+    """From games.js, once the game is on the list."""
+    m = re.search(r"slug: '%s'.*?en: \{ name: '([^']+)'" % re.escape(slug), (ROOT / 'games.js').read_text(encoding='utf-8'))
+    return f'<script>Lang.title({json.dumps(m[1])})</script>' if m else ''
+
+
 def add_visits(html, slug):
     """Once, right in front of the robots tag: behind GUARD, ahead of everything that loads the game."""
     if '../visits.js' in html:
@@ -136,6 +146,8 @@ def main():
         html = html.replace('<head>', '<head>\n    <meta name="robots" content="noindex, nofollow">', 1)
     if 'mocks-fill' not in html:
         html = html.replace('</head>', '    ' + FILL + '\n  </head>', 1)
+    if '../lang.js' not in html:
+        html = html.replace('</title>', '</title>\n    ' + LANG + english_title(slug), 1)
     if slug in PC_ONLY and 'Device.guard' not in html:
         html = html.replace('<head>', '<head>\n    ' + GUARD % slug, 1)
     html = add_visits(html, slug)

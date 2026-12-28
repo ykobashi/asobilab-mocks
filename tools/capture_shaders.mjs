@@ -5,6 +5,7 @@
 // A browser compiles shaders when a game first asks for them, one after the other, and everything stands still meanwhile (16 s in the first
 // build of hand-signs). Programs it has seen before come from its cache. The page therefore compiles the same sources in the background, all
 // at once, during the download. The steps play a little of the game: what they never show is not prepared, only slower the first time.
+// QUERY='?meter&auto' adds to the address, for a game that plays by itself when asked there.
 // Uses an invisible Chrome with an empty profile and serves the site itself. Run again after every new build (build_unity_web.sh does).
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -47,7 +48,7 @@ await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => {
   wrap('bindAttribLocation', (p, i, n) => { if (!names.has(p)) names.set(p, []); names.get(p).push([i, n]); });
   wrap('linkProgram', p => all.push([...parts.get(p), names.get(p) || []]));
 })()` });
-await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/${slug}/` });
+await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/${slug}/${process.env.QUERY ?? ''}` });
 for (let i = 0; ; i++) {
   if (await js("(() => { const b = document.querySelector('#unity-loading-bar'); return !!b && getComputedStyle(b).display === 'none'; })()")) break;
   if (i > 200) { console.error('capture_shaders: the game never started'); quit(1); await sleep(9); }

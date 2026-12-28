@@ -56,6 +56,16 @@ git worktree add .claude/worktrees/<slug> -b feature/<内容> --no-track
    - `<slug>-card.jpg`: X に URL を貼ったときに出る画像 1200×630。[tools/cards.html](tools/cards.html) の `CARDS` に配置を1行足し、`python tools/make_cards.py <slug>` で画像とページのタグを作る(手で作らない)。名前・説明・絵・題字を変えたときと、トップの画像(`python tools/make_cards.py` で全部)も同じ
 4. ローカル確認 → ユーザーに見てもらう → 指示があれば本番反映
 
+### 言語(日本語 / English)
+
+言語の設定はサイト全体で1つだけ(`localStorage` の `mocks.lang`)。一覧で変えてもゲームの中で変えても、両方に効く(2026-12-27)。
+
+- 読み書きは [lang.js](lang.js)。選んでいない人には、ブラウザが日本語なら日本語、それ以外は英語を出す
+- 一覧の文章は、日本語(`class="ja"`)と英語(`class="en"`)を両方書いておき、合う方だけを表示する
+- ゲームを足すときは、[games.js](games.js) の `en` に英語の名前と説明を書く。題字が日本語なら英語の題字 `art/<slug>-logo-en.webp` も作る([tools/make_english_logos.py](tools/make_english_logos.py))。日英で同じ題字なら `logo.same: true`
+- ゲームの中がまだ日本語だけなら `only: 'ja'` を付ける(英語の一覧に「Japanese only」と出る)
+- ゲームの中の切り替えボタンは、タイトル画面があればそこだけに、無ければ一時停止の画面に置く。仕組みは MokumokuMocks の `Assets/Common/Shell/`
+
 ### PC 専用ゲーム
 
 マウスとキーボードが要るゲームも、ダウンロードではなくブラウザで遊べる形で置く(2026-12-25、ユーザー指示)。

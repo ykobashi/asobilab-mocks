@@ -15,6 +15,9 @@ const CARDS = {
   'hand-signs': { art: [-330, -150, 1520], logo: [660, 95, 360], shade: 'radial-gradient(closest-side at 840px 315px,rgb(10 0 0/.72),transparent)' },
   'way-home': { art: [0, 0, 1200], logo: [340, 46, 520], shade: 'linear-gradient(rgb(20 0 0/.5),transparent 45%)' },
   'bathtub-war': { art: [-160, -62, 1360], logo: [575, 225, 560], shade: 'radial-gradient(closest-side at 855px 300px,rgb(0 0 0/.75),rgb(0 0 0/.45) 60%,transparent)' },
+  'rain-or-shine': { art: [0, -40, 1200], logo: [430, 95, 380], shade: 'radial-gradient(closest-side at 620px 300px,rgb(4 10 20/.7),rgb(4 10 20/.35) 60%,transparent)' },
+  'puddle-cat': { art: [190, -25, 1200], logo: [56, 260, 440], shade: 'linear-gradient(90deg,#0c0908 16%,rgb(12 9 8/.6) 34%,transparent 52%)' },
+  'window-ninja': { art: [0, -30, 1200], logo: [50, 285, 560], shade: 'linear-gradient(transparent 35%,rgb(12 5 4/.75))' },
   'tuck-away': { art: [235, -10, 1152], logo: [70, 262, 400], light: true, shade: 'linear-gradient(90deg,#8d6a50 8%,rgb(141 106 80/.75) 30%,transparent 48%)' },
 };
 const slug = location.search.slice(1), card = CARDS[slug], put = (src, [x, y, w], more = '') => `<img src="../art/${src}.webp" style="left:${x}px;top:${y}px;width:${w}px;${more}">`;
