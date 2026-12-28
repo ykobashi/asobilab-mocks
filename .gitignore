@@ -2,3 +2,4 @@
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
 __pycache__/
+CLAUDE.local.md
