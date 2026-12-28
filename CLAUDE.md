@@ -53,7 +53,7 @@
    - `<slug>-wide.webp`: 横長 1600×900。一番上の大きな表示と、5本未満のときのカードに使う
    - `<slug>-logo.webp`: ゲームの題字(背景は透明)。横長の絵の上で読みにくい色なら、明るい版 `<slug>-logo-light.webp` も作る
    - `<slug>.mp4`: 音なしで数秒の映像。1〜2MB 程度まで
-   - `<slug>-card.jpg`: X に URL を貼ったときに出る画像 1200×630。[tools/cards.html](tools/cards.html) の `CARDS` に配置を1行足し、`python tools/make_cards.py <slug>` で画像とページのタグを作る(手で作らない)。名前・説明・絵・題字を変えたときと、トップの画像(`python tools/make_cards.py` で全部)も同じ
+   - `<slug>-card.jpg`: X に URL を貼ったときに出る画像 1200×630。[tools/cards.html](tools/cards.html) の `CARDS` に配置を1行足し、`python tools/make_cards.py <slug>` で画像とページのタグを作る(手で作らない。`CARDS` か `games.js` に足し忘れていると、何も書かずにエラーで止まる)。名前・説明・絵・題字を変えたときと、トップの画像(`python tools/make_cards.py` で全部)も同じ
 4. ローカル確認 → ユーザーに見てもらう → 指示があれば本番反映
 
 ### 言語(日本語 / English)

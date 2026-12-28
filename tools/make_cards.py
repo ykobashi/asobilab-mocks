@@ -26,6 +26,15 @@ def games():
     return {slug: (name, line) for slug, name, line in re.findall(r"slug: '([^']+)', name: '([^']+)', line: '([^']+)'", text)}
 
 
+def check(slugs):
+    """Stop before anything is written if a game has no layout: cards.html would draw the list's picture for it."""
+    cards = re.findall(r"^  '([^']+)': \{ art:", (ROOT / 'tools' / 'cards.html').read_text(encoding='utf-8'), flags=re.M)
+    for file, known in (('games.js', games()), ('CARDS in tools/cards.html', cards)):
+        missing = [slug for slug in slugs if slug and slug not in known]
+        if missing:
+            sys.exit(f"Not in {file}: {', '.join(missing)}. Add it there first; nothing was changed")
+
+
 def write_tags(slug):
     """Put the tags into the page of a game, or of the list ('')."""
     title, line = games()[slug] if slug else ('AsobiLab Mocks', 'ブラウザですぐ遊べるミニゲーム集')
@@ -58,6 +67,7 @@ def make(slug):
 
 if __name__ == '__main__':
     slugs = sys.argv[1:] or ['', *games()]
+    check(slugs)
     for slug in slugs:
         write_tags(slug)
     with ThreadPoolExecutor(3) as pool:
