@@ -40,7 +40,7 @@ FILL = ('<style id="mocks-fill">html,body{margin:0;height:100%;overflow:hidden;b
         '#unity-progress-bar-full{height:100%!important;margin:0!important;border-radius:5px;background:#e08a5f!important}</style>')
 LIST = "<script>window.mocksList = '../index.html';</script>"
 # Games that need a mouse and a keyboard. Without a mouse, the list asks before the game is loaded (see device.js).
-PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war', 'rain-or-shine', 'puddle-cat', 'window-ninja'}
+PC_ONLY = {'hand-signs', 'way-home', 'bathtub-war', 'rain-or-shine', 'window-ninja'}
 LANG = '<script src="../lang.js"></script>'
 GUARD = '<script src="../device.js"></script><script>Device.guard(\'%s\')</script>'
 # Counts visits and how loading went, see visits.js. After GUARD, which may leave the page.
