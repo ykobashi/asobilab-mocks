@@ -11,8 +11,9 @@
 # its Library between runs, so only the first build is slow. Build one game at a time.
 # It is a clone and not a git worktree on purpose: MokumokuMocks does not use worktrees.
 #
-# Unity puts every Resources folder into a build, even when the scene never loads it, so
-# the other games' Resources folders are deleted in that checkout before building.
+# Unity puts every Resources folder and the names of all classes into a build, even when the
+# scene never uses them. So the other games are deleted in that checkout before building:
+# the build is smaller, and games that are not public yet cannot be found in it.
 set -euo pipefail
 
 game=${1:?GameFolder}; slug=${2:?slug}; title=${3:?title}
@@ -35,7 +36,7 @@ echo "Building $game from $(git -C "$work" log --oneline -1)"
 for dir in "$work"/Assets/Games/*/; do
   name=$(basename "$dir")
   [ "$name" = "$game" ] && continue
-  find "$dir" -type d -name Resources -prune -exec rm -rf {} + -exec rm -f {}.meta \;
+  rm -rf "${dir%/}" "${dir%/}.meta"
 done
 
 rm -rf "$work/Builds/$game/Web"
