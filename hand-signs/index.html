@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
-    <script src="../device.js"></script><script>Device.guard('hand-signs')</script>
+    <script src="../device.js"></script><script>Device.guard('hand-signs', true)</script>
     <script src="../visits.js" data-game="hand-signs"></script>
-    <script src="../look.js"></script>
+    <script src="../turn.js"></script>
     <meta name="robots" content="noindex, nofollow">
     <meta charset="utf-8">
     <meta property="og:type" content="website">
@@ -29,7 +29,7 @@
     <script>window.mocksList = '../index.html';</script>
     <script>
       if (window.DecompressionStream) (function () {
-        var sizes = {"Web.data.unityweb": 46461758, "Web.framework.js.unityweb": 476896, "Web.wasm.unityweb": 51015136}, get = window.fetch;
+        var sizes = {"Web.data.unityweb": 41450461, "Web.framework.js.unityweb": 421505, "Web.wasm.unityweb": 21927351, "WebLight.data.unityweb": 25297524, "WebLight.framework.js.unityweb": 421505, "WebLight.wasm.unityweb": 21928709}, get = window.fetch;
         window.fetch = function (url, options) {
           var size = sizes[String(url.url || url).split('?')[0].split('/').pop()];
           return get.apply(this, arguments).then(function (r) {
@@ -41,7 +41,7 @@
         };
       })();
       // Prepare the shaders meanwhile, all at once (see tools/capture_shaders.mjs). The game then finds them in the browser's cache.
-      if (window.DecompressionStream) fetch('Build/shaders.json.gz').then(function (r) {
+      if (window.DecompressionStream && !Device.finger()) fetch('Build/shaders.json.gz').then(function (r) {
         return r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json() : [];
       }).then(function (programs) {
         var gl = programs.length && document.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' });
@@ -111,13 +111,14 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Web.loader.js";
+      var finger = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) || !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+      var buildUrl = finger ? "Phone" : "Build", build = finger ? "/WebLight" : "/Web";
+      var loaderUrl = buildUrl + build + ".loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Web.data.unityweb",
-        frameworkUrl: buildUrl + "/Web.framework.js.unityweb",
-        codeUrl: buildUrl + "/Web.wasm.unityweb",
+        dataUrl: buildUrl + build + ".data.unityweb",
+        frameworkUrl: buildUrl + build + ".framework.js.unityweb",
+        codeUrl: buildUrl + build + ".wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "MokumokuMocks",
