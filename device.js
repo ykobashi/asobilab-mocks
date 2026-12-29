@@ -22,3 +22,6 @@ const Device = {
   },
 };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') Device.mouse = true; }, { passive: true });
+// F1 to F9 were for making and filming the games (F2 played by itself, F3 hid the words). They stay in the builds that are already out,
+// so the page keeps them from the game. The browser's own use of these keys is not touched. This listener has to be the first one: the game adds its own later.
+for (const type of ['keydown', 'keyup']) addEventListener(type, e => { if (/^F[1-9]$/.test(e.code || e.key)) e.stopImmediatePropagation(); }, true);
