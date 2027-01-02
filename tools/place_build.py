@@ -150,6 +150,12 @@ def main():
         html = html.replace('</title>', '</title>\n    ' + LANG + english_title(slug), 1)
     if slug in PC_ONLY and 'Device.guard' not in html:
         html = html.replace('<head>', '<head>\n    ' + GUARD % slug, 1)
+    if slug == 'rain-or-shine' and 'id="rain-shop"' not in html:
+        shop = (ROOT / 'rain-shop.html').read_text(encoding='utf-8')
+        anchor = '      <div id="unity-loading-bar">'
+        if anchor not in html:
+            sys.exit('Missing Unity loading bar for rain-or-shine')
+        html = html.replace(anchor, shop + anchor, 1)
     html = add_visits(html, slug)
     html = re.sub(r'<link rel="shortcut icon"[^>]*>', lambda m: ICON, html, count=1)
     # Phones have three pixels to a point; two are sharp enough and draw twice as fast.

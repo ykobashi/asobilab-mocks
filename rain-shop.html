@@ -1,0 +1,19 @@
+    <style>
+      #rain-shop { position:absolute; bottom:3%; left:2%; z-index:3; font:700 clamp(12px,1.6vmin,17px)/1.45 sans-serif; color:#ffdb8b; background:#171714eb; padding:.65em .85em; border:1px solid #ffc76294; border-radius:.7em; text-decoration:none; box-shadow:0 3px 16px #0004 }
+      #rain-shop:hover, #rain-shop:focus-visible { color:#171714; background:#ffdb8b }
+      #rain-shop small { display:block; font-size:.88em }
+      #rain-shop:not([data-scene]) { left:50%; bottom:auto; top:63%; transform:translateX(-50%); width:max-content; max-width:88%; text-align:center }
+      #unity-container:has(#unity-loading-bar[style*="display: none"]) #rain-shop:not([data-scene]), #rain-shop[data-scene] .extra { display:none }
+      .mocks-turned #rain-shop:not([data-scene]) { top:auto; bottom:63% }
+      @media(max-width:760px),(max-height:460px) { #rain-shop[data-scene] { font-size:11px; padding:5px 7px } }
+    </style>
+    <a id="rain-shop" href="https://asobilabworks.booth.pm/items/9593359" target="_blank" rel="noopener noreferrer">
+      <span class="ja" lang="ja">続きはWindows版で ↗<small class="extra">二日目「風雲急」・三日目「最後の雨」・エンドレス歴代ランキング</small><small>BOOTH · 300円</small></span>
+      <span class="en" lang="en">Full game for Windows ↗<small class="extra">Days 2 and 3, plus Endless with an all-time leaderboard</small><small>BOOTH · ¥300</small></span>
+    </a>
+    <script>
+      // Keep the store gesture separate from the click/tap that starts a game.
+      for (const name of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown','keyup']) {
+        document.getElementById('rain-shop').addEventListener(name, e => e.stopPropagation());
+      }
+    </script>

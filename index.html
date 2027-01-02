@@ -70,6 +70,9 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:
 .poster:has(.top)::after{background:none}
 .name{position:absolute;z-index:1;inset:auto 0 7cqw}.name.top{inset:11cqw 0 auto}
 .name img{display:block;margin:auto}
+.full-game{display:block;width:fit-content;margin-top:9px;padding:6px 10px;border-radius:9px;background:#352917;color:#ffcf75;font-size:13px;font-weight:700;line-height:1.4}
+.full-game:hover,.full-game:focus-visible{color:#181108;background:#ffcf75}
+@media(max-width:680px){.full-game{font-size:12px;padding:7px 5px;line-height:1.45}}
 .cap{padding-top:11px}.cap h2{font-size:15px;font-weight:700;line-height:1.35}
 @media(hover:hover){.game:hover .poster{transform:translateY(-8px) scale(1.025);box-shadow:0 26px 60px -14px var(--tint)}.game:hover img.art{transform:scale(1.06)}main:has(.game:hover) .game:not(:hover){opacity:.72}}
 #none{padding:60px var(--pad) 200px;font-size:18px;font-weight:700}#none button{text-decoration:underline;text-underline-offset:5px;font-weight:700}
@@ -140,6 +143,14 @@ const first = GAMES.find(g => g.phone || Device.hasMouse()) || GAMES[0];
 if (few) { hero.remove(); bar.hidden = true; main.className = 'few'; }
 else hero.innerHTML = film(first) + say(first, link(first, 0, 'play', GO + both('遊ぶ', 'Play')));
 main.innerHTML = GAMES.map((g, i) => few ? link(g, i, 'wide', film(g) + say(g, `<span class="play">${GO}${both('遊ぶ', 'Play')}</span>`)) : link(g, i, 'game', poster(g))).join('');
+// Keep the free game and the Windows store as separate links in one sortable tile.
+const rain = main.querySelector('a[data-slug="rain-or-shine"]');
+if (rain) {
+  const tile = document.createElement('div');
+  rain.replaceWith(tile);
+  tile.append(rain);
+  tile.insertAdjacentHTML('beforeend', `<a class="full-game" target="_blank" rel="noopener noreferrer" href="https://asobilabworks.booth.pm/items/9593359">${both('Windows版', 'Full game for Windows')} ↗<br>BOOTH ¥300</a>`);
+}
 const tiles = [...main.children];
 
 // The light changes between two layers, so that one fades into the other.
@@ -179,7 +190,7 @@ function draw() {
 }
 function sort() {
   const by = tiles.map((t, i) => i); if (newest) by.sort((a, b) => GAMES[b].date.localeCompare(GAMES[a].date) || a - b);
-  by.forEach((i, place) => { tiles[i].style.setProperty('--i', place); main.append(tiles[i]); });
+  by.forEach((i, place) => { (tiles[i].firstElementChild === rain ? rain : tiles[i]).style.setProperty('--i', place); main.append(tiles[i]); });
   order.setAttribute('aria-checked', newest);
 }
 q.oninput = () => { draw(); if (q.value) scrollTo(0, 0); };
@@ -189,7 +200,7 @@ none.querySelector('button').onclick = () => { q.value = ''; filter = ''; draw()
 draw(); sort();
 addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q && !few) { e.preventDefault(); q.focus(); } });
 q.onkeydown = e => {
-  if (e.key === 'Enter' && !e.isComposing && q.value) { const t = [...main.children].find(t => !t.hidden); if (t) t.click(); }
+  if (e.key === 'Enter' && !e.isComposing && q.value) { const t = [...main.children].find(t => !t.hidden); if (t) (t.matches('a') ? t : t.querySelector('a[data-slug]')).click(); }
   if (e.key === 'Escape') { q.value = ''; draw(); }
 };
 
